@@ -14,7 +14,7 @@ const get = async (url, json) => {
  if (!HOSTS.has(u.hostname) && !process.env.BILLDESK_UPDATE_API) throw new Error('Unexpected download address ' + u.hostname);
  const r = await fetch(url, { headers: { accept: json ? 'application/vnd.github+json' : 'application/octet-stream', 'user-agent': 'Bill-Desk-Server-Updater', 'x-github-api-version': '2022-11-28' }, redirect: 'follow', signal: AbortSignal.timeout(120000) });
  if (!r.ok) throw new Error(r.status == 403 || r.status == 429 ? 'GitHub is limiting requests. Try again in an hour.' : `GitHub answered ${r.status}`);
- if (!HOSTS.has(new URL(r.url).hostname) && !process.env.BILLDESK_UPDATE_API) throw new Error('Unexpected download address');
+ if (!HOSTS.has(new URL(r.url || url).hostname) && !process.env.BILLDESK_UPDATE_API) throw new Error('Unexpected download address');
  const b = Buffer.from(await r.arrayBuffer()); if (b.length > MAX) throw new Error('The download is too big');
  return json ? JSON.parse(b) : b;
 };
