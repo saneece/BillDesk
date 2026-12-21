@@ -2,8 +2,9 @@
 
 The Windows app and the server have their own version numbers. Each release says which server it needs.
 
-## App 1.12.2, server 1.8.1
+## App 1.12.2, server 1.8.2
 
+- **Choose what goes on statements, category by category:** All payments, Ones I pay myself, or Leave off, plus whether card payments are included. Use **Choose what's included** on Statements, or **On statements** beside each category. Bill Pay asks once, after your first bills are set up. Until you choose, statements work as before.
 - **Updating this PC from the app no longer leaves Bill Desk unable to open.** Bill Desk now closes every part of itself before an update, and the installer waits until all of Bill Desk's files are free, not just until its window closes. If they're still in use after a minute, it changes nothing and reopens the version you have.
 - If an update from the app doesn't install, Bill Desk says why the next time it opens.
 

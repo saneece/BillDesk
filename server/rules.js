@@ -1,7 +1,7 @@
 'use strict';
 const ROLES = require('./roles');
 // Who may change what. Every change arrives as a list of small edits and is checked here, whatever the app's screens show.
-const LISTS = { grps: 1, accts: 1, bills: 1, tx: 1, inc: 1, plans: 1, hold: 1 }, MAPS = { bud: 1, bm: 2, open: 1, stmt: 1, urls: 1, cpaid: 1, dpaid: 1, ag: 1, ck: 1 }, PLAIN = ['bday', 'cush', 'base', 'baseAt', 'custom', 'lfix'];
+const LISTS = { grps: 1, accts: 1, bills: 1, tx: 1, inc: 1, plans: 1, hold: 1 }, MAPS = { bud: 1, bm: 2, open: 1, stmt: 1, urls: 1, cpaid: 1, dpaid: 1, ag: 1, ck: 1, stc: 1 }, PLAIN = ['bday', 'cush', 'base', 'baseAt', 'custom', 'lfix'];
 const DATE = /^\d{4}-\d\d-\d\d$/, MONTH = /^\d{4}-\d\d$/;
 // Before 1.6 four cards were built in. Data from then gets them as ordinary accounts the household can rename or remove.
 const LEGACY = { amz: 'Amazon Visa', cos: 'Costco Visa', rob: 'Robinhood Gold', ppl: 'PayPal' };
@@ -25,7 +25,8 @@ const F = {
 };
 F.hold = F.bills;
 const REQ = { grps: ['name', 'spend'], accts: ['name', 'kind', 'who'], bills: ['name', 'cat', 'next', 'amt', 'acct', 'auto', 'freq'], tx: ['date', 'desc', 'amt', 'acct', 'type', 'st'], inc: ['who', 'label', 'kind', 'amt'], plans: ['k', 'n', 'type', 'amt', 'm0'] }; REQ.hold = REQ.bills;
-const mapOk = (p, v) => ({ bud: () => num(v), bm: () => p.length == 3 && MONTH.test(p[1]) && num(v), open: () => OPEN.includes(p[1]) && (v === null || num(v, -1e7)), stmt: () => CARDS.includes(p[1]) && (v === null || v && MONTH.test(v.m) && num(v.amt) && Object.keys(v).length == 2), urls: () => CARDS.includes(p[1]) && (v === 'phone' || site(v)), cpaid: () => CARDS.includes(p[1]) && MONTH.test(v), dpaid: () => CARDS.includes(p[1]) && day(v), ck: () => str(p[1], 30) && ['save', 'spend'].includes(v), /* whether a category is money set aside rather than spent */ ag: () => OPEN.includes(p[1]) && typeof v == 'string' && /^g[a-z0-9]{1,40}$/.test(v) })[p[0]]();
+const mapOk = (p, v) => ({ bud: () => num(v), bm: () => p.length == 3 && MONTH.test(p[1]) && num(v), open: () => OPEN.includes(p[1]) && (v === null || num(v, -1e7)), stmt: () => CARDS.includes(p[1]) && (v === null || v && MONTH.test(v.m) && num(v.amt) && Object.keys(v).length == 2), urls: () => CARDS.includes(p[1]) && (v === 'phone' || site(v)), cpaid: () => CARDS.includes(p[1]) && MONTH.test(v), dpaid: () => CARDS.includes(p[1]) && day(v), ck: () => str(p[1], 30) && ['save', 'spend'].includes(v),
+  /* what a category puts on statements: all its payments, only ones paid by hand, or none. ~cards is card payments, ~set means the household has chosen */ stc: () => str(p[1], 30) && ['all', 'self', 'off'].includes(v), /* whether a category is money set aside rather than spent */ ag: () => OPEN.includes(p[1]) && typeof v == 'string' && /^g[a-z0-9]{1,40}$/.test(v) })[p[0]]();
 const plainOk = (k, v) => ({ bday: () => num(v, 1, 31) && Number.isInteger(v), cush: () => num(v), base: () => day(v), baseAt: () => num(v, 0, 1e14), lfix: () => v === 0 || v === 1, custom: () => Array.isArray(v) && v.length <= 100 && v.every(x => str(x, 30) && x) })[k]();
 
 // edits: [{p:[list,id,field], v, was}] or [{p:[list,id], v:{...}}] or [{p:[list,id], del:1}]
@@ -60,7 +61,7 @@ function apply(state, edits, who, now, today) {
       }
     } else if (MAPS[top]) {
       if (p.length != 1 + MAPS[top]) bad('Bad change');
-      need({ open: 'balances', stmt: 'pay', cpaid: 'pay', dpaid: 'pay', urls: 'sites', ag: 'accounts', bud: 'plan', ck: 'plan' }[top] || (top == 'bm' && id >= today.slice(0, 7) && may('month') ? 'month' : 'plan'));
+      need({ open: 'balances', stmt: 'pay', cpaid: 'pay', dpaid: 'pay', urls: 'sites', ag: 'accounts', bud: 'plan', ck: 'plan', stc: 'plan' }[top] || (top == 'bm' && id >= today.slice(0, 7) && may('month') ? 'month' : 'plan'));
       let m = s[top] ??= {}; if (p.length == 3) m = m[id] ??= {}; const k = p.at(-1);
       if (e.del) { delete m[k]; if (top == 'bm' && !Object.keys(m).length) delete s.bm[id]; } else { if (!mapOk(p, e.v)) bad(`Bad value for ${k}`); m[k] = e.v; }
     } else if (PLAIN.includes(top) && p.length == 1 && !e.del) { need(['base', 'baseAt'].includes(top) ? 'balances' : 'plan'); if (!plainOk(top, e.v)) bad(`Bad value for ${top}`); s[top] = e.v; }
@@ -68,7 +69,7 @@ function apply(state, edits, who, now, today) {
   }
   return s;
 }
-const empty = today => ({ base: today, baseAt: 0, bday: 15, cush: 500, custom: [], open: { checking: null, cash: null }, stmt: {}, cpaid: {}, dpaid: {}, urls: {}, ck: {}, bud: {}, bm: {}, inc: [], bills: [], hold: [], plans: [], tx: [], accts: [], grps: [], ag: {} });
+const empty = today => ({ base: today, baseAt: 0, bday: 15, cush: 500, custom: [], open: { checking: null, cash: null }, stmt: {}, cpaid: {}, dpaid: {}, urls: {}, ck: {}, stc: {}, bud: {}, bm: {}, inc: [], bills: [], hold: [], plans: [], tx: [], accts: [], grps: [], ag: {} });
 // A whole starting file goes through the same checks as ordinary edits.
 function importAll(data, who, now, today) {
   const s = empty(today); known(s); if (!data || typeof data != 'object') bad('That isn’t a Bill Desk starting file'); data = legacyCards({ ...data, accts: [...(Array.isArray(data.accts) ? data.accts : [])] });

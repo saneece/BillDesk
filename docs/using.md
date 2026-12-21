@@ -46,7 +46,17 @@ Give a loan its balance, interest rate and the date of that balance, so payments
 
 ## Statements
 
-**Statements** lists every bill payment for a month, with its date and confirmation number. Use the arrows to go back through earlier years.
+**Statements** lists what you paid in a month, with each payment's date and confirmation number. Use the arrows to go back through earlier years.
+
+You choose what goes on them, category by category, with **Choose what's included** on Statements (Admins), or **On statements** beside each category under **Trackables › Categories and sub categories**:
+
+| Choice | What's on the statement |
+|---|---|
+| All payments | everything in that category, including bills that draft by themselves, such as a mortgage |
+| Ones I pay myself | payments you make or log. Drafts appear only with **Include automatic drafts** checked. This is where every category starts |
+| Leave off | nothing from that category, such as haircuts or streaming |
+
+Credit card payments can be included or left off too. Bill Pay asks you to choose once, after your first bills are set up.
 
 ## Past payments
 
