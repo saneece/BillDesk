@@ -156,7 +156,7 @@ const VDIR = fs.existsSync(path.join(__dirname, 'server', 'verify.js')) ? path.j
 const { verify, newer, RELEASE } = require(path.join(VDIR, 'verify.js'));
 const GH = new Set(['api.github.com', 'github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com']); let upd = { at: 0 }, upBusy = false;
 const gh = async (url, json) => { if (new URL(url).protocol != 'https:' || !GH.has(new URL(url).hostname)) throw new Error('Unexpected address');
-  const r = await net.fetch(url, { headers: { accept: json ? 'application/vnd.github+json' : 'application/octet-stream', 'user-agent': 'Bill-Desk/' + app.getVersion(), 'x-github-api-version': '2022-11-28' }, redirect: 'follow', signal: AbortSignal.timeout(180000) });
+  let r; for (let i = 0; ; i++) { try { r = await net.fetch(url, { headers: { accept: json ? 'application/vnd.github+json' : 'application/octet-stream', 'user-agent': 'Bill-Desk/' + app.getVersion(), 'x-github-api-version': '2022-11-28' }, redirect: 'follow', signal: AbortSignal.timeout(180000) }); break; } catch (e) { if (i) throw new Error('Bill Desk couldn’t reach GitHub. Check the internet connection and try again.'); await new Promise(z => setTimeout(z, 2500)); } } // one retry: a network blip, or just after waking from sleep
   if (!r.ok) throw new Error(r.status == 403 || r.status == 429 ? 'GitHub is limiting requests. Try again in an hour.' : `GitHub answered ${r.status}`); const fin = r.url || url; if (!GH.has(new URL(fin).hostname)) throw new Error('Unexpected download address'); // Electron's net.fetch can leave r.url blank
   const b = Buffer.from(await r.arrayBuffer()); if (b.length > 400 * 1024 * 1024) throw new Error('The download is too big'); return json ? JSON.parse(b) : b; };
 async function latest(force) { if (!force && Date.now() - upd.at < 6 * 36e5 && !upd.error) return upd;
@@ -183,8 +183,9 @@ async function selfUpdate() {
     if (u.exe.digest && u.exe.digest != 'sha256:' + d) return { error: 'The download doesn’t match what GitHub listed, so nothing was installed.' };
     const att = await gh(`https://api.github.com/repos/${RELEASE.repo}/attestations/sha256:${d}`, true); let why = 'No signature was found for it';
     if (!(att.attestations || []).some(a => { try { verify(a.bundle, d); return true; } catch (e) { why = e.message; return false; } })) return { error: `The download didn’t pass the signature check, so nothing was installed. ${why}.` };
-    const dir = path.join(app.getPath('userData'), 'updates'); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
-    const f = path.join(dir, `Bill-Desk-Setup-${u.latestApp}.exe`); fs.writeFileSync(f, exe);
+    // The download folder is kept and only old installers in it are removed: deleting the folder fails while a File Explorer window has it open.
+    const name = `Bill-Desk-Setup-${u.latestApp}.exe`, put = dir => { fs.mkdirSync(dir, { recursive: true }); for (const n of fs.readdirSync(dir)) if (n != name) try { fs.rmSync(path.join(dir, n), { recursive: true, force: true }); } catch { /* in use: left for next time */ } const f = path.join(dir, name); fs.writeFileSync(f, exe); return f; };
+    let f; try { f = put(path.join(app.getPath('userData'), 'updates')); } catch { f = put(fs.mkdtempSync(path.join(app.getPath('temp'), 'Bill-Desk-update-'))); }
     if (crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex') != d) return { error: 'The download changed on disk, so nothing was installed.' };
     spawn(f, ['/S'], { detached: true, stdio: 'ignore', windowsHide: true }).unref(); // waits until every part of Bill Desk has exited, installs, then opens it again
     setTimeout(quitForUpdate, 400); return { ok: 1, version: u.latestApp };

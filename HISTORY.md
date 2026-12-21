@@ -2,6 +2,11 @@
 
 The Windows app and the server have their own version numbers. Each release says which server it needs.
 
+## App 1.12.4, server 1.8.2
+
+- **Updating this PC no longer fails with "operation not permitted"** when a File Explorer window has Bill Desk's updates folder open. Bill Desk keeps that folder and only clears old installers out of it, and if it still can't save there, it uses a new temporary folder.
+- **Checking for updates tries once more** if the network drops for a moment, such as just after the PC wakes up, and then says plainly that GitHub couldn't be reached.
+
 ## App 1.12.3, server 1.8.2
 
 - **Forecast explains itself.** **What this shows** says where today's number comes from, what's counted as going out today and why, the low point, when you're below zero or under your cushion, and where it ends up. Bills and card payments whose date has passed with no payment recorded now say so.
