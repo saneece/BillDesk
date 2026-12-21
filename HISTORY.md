@@ -2,6 +2,10 @@
 
 The Windows app and the server have their own version numbers. Each release says which server it needs.
 
+## App 1.12.5, server 1.8.2
+
+- No changes to how Bill Desk works. This release exists so PCs on 1.12.4 can confirm that updating from the app works from start to finish.
+
 ## App 1.12.4, server 1.8.2
 
 - **Updating this PC no longer fails with "operation not permitted"** when a File Explorer window has Bill Desk's updates folder open. Bill Desk keeps that folder and only clears old installers out of it, and if it still can't save there, it uses a new temporary folder.

@@ -1,11 +1,10 @@
-**Windows app 1.12.4** with **server 1.8.2**.
+**Windows app 1.12.5** with **server 1.8.2**.
 
-- **Updating this PC no longer fails with "operation not permitted"** when a File Explorer window has Bill Desk's updates folder open. Bill Desk keeps that folder and only clears old installers out of it, and if it still can't save there, it uses a new temporary folder.
-- **Checking for updates tries once more** if the network drops for a moment, such as just after the PC wakes up, and then says plainly that GitHub couldn't be reached.
+- No changes to how Bill Desk works. This release exists so PCs on 1.12.4 can confirm that updating from the app works from start to finish.
 
 | Download | For |
 |---|---|
-| `Bill-Desk-Setup-1.12.4.exe` | Every PC, in either setup |
+| `Bill-Desk-Setup-1.12.5.exe` | Every PC, in either setup |
 | `Bill-Desk-Server-1.8.2.tar.gz` | The home server, only for the [server setup](https://github.com/saneece/BillDesk/blob/main/docs/server.md) |
 | `SHA256SUMS.txt` | Checking your downloads |
 
