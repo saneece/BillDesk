@@ -1,6 +1,7 @@
-**Windows app 1.12.0** and **server 1.8.0**.
+**Windows app 1.12.1** and **server 1.8.1**.
 
-- **Update Bill Desk from the app.** Admins see when a new release is out. **Admin › Server and data › Update** updates the server first, then the PC you're on, which closes and opens again by itself. Other PCs show the update the next time an Admin signs in there.
+- **Update Bill Desk from the app.** Admins see when a new release is out. **Admin › Server and data › Update** updates the server first, then the PC you're on, which closes and opens again by itself.
+- **Anyone who isn't Read-only can update the app on their own PC.** Bill Pay shows **Update this PC** when a newer app is out. Only an Admin can update the server.
 - **Only genuine releases are installed.** Before installing anything, the server and the app check GitHub's signed record of how the file was built: by this repository's release workflow, from main, on GitHub's own machines, recorded in Sigstore's public log. A release must also be newer than what's installed. There's no key to create or keep, so a new PC or a rebuilt server needs nothing extra.
 - On the server, the download runs under its own account that can't read your data, keys or settings, and the install runs as root with no network access. The Bill Desk service itself only leaves a request.
 - Server packages are now built byte-for-byte the same every time, so anyone can rebuild one and compare it with the signed release.
@@ -14,10 +15,10 @@
 
 | Download | For |
 |---|---|
-| `Bill-Desk-Setup-1.12.0.exe` | Every PC, in either setup |
-| `Bill-Desk-Server-1.8.0.tar.gz` | The home server, only for the [server setup](https://github.com/saneece/BillDesk/blob/main/docs/server.md) |
+| `Bill-Desk-Setup-1.12.1.exe` | Every PC, in either setup |
+| `Bill-Desk-Server-1.8.1.tar.gz` | The home server, only for the [server setup](https://github.com/saneece/BillDesk/blob/main/docs/server.md) |
 | `SHA256SUMS.txt` | Checking your downloads |
 
 The app is unsigned, so Windows may warn you the first time. See [the Windows warning](https://github.com/saneece/BillDesk/blob/main/docs/windows-warning.md).
 
-**Updating a server setup:** this time, update the server to 1.8.0 by hand, the usual way, then the app on each PC. From then on, an Admin can update both from **Admin › Server and data**. App 1.12.0 still works with server 1.7, without updates from the app. Every version is listed in the [version history](https://github.com/saneece/BillDesk/blob/main/HISTORY.md).
+**Updating a server setup:** this time, update the server to 1.8.1 by hand, the usual way, then the app on each PC. From then on, an Admin can update both from **Admin › Server and data**. App 1.12.1 still works with server 1.7, without updates from the app. Every version is listed in the [version history](https://github.com/saneece/BillDesk/blob/main/HISTORY.md).

@@ -13,7 +13,7 @@
 | Saved sign-ins and cards | Kept by the app on each PC, encrypted with your Bill Desk password, never sent to the server |
 | Bank access | Through your own Plaid account. Read-only: Bill Desk can't move money |
 | Bank calls | A separate service under its own account, limited to the few Plaid calls Bill Desk needs. It can't read your data or the key |
-| Updates | Only an Admin can start one. The app and the server install a release only if GitHub's signed build record (Sigstore) shows it was built by this repository's release workflow from main, on GitHub's own machines, and it's newer than what's installed. The checks run offline against Sigstore's certificate authority and public log, built into Bill Desk. On the server, the download runs under an account that can't read your data, and the install runs as root with no network |
+| Updates | Only an Admin can update the server. Anyone who isn't Read-only can update the app on their own PC. The app and the server install a release only if GitHub's signed build record (Sigstore) shows it was built by this repository's release workflow from main, on GitHub's own machines, and it's newer than what's installed. The checks run offline against Sigstore's certificate authority and public log, built into Bill Desk. On the server, the download runs under an account that can't read your data, and the install runs as root with no network |
 
 ## Network
 

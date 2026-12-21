@@ -151,7 +151,7 @@ let resuming = null; const resume = () => resuming ||= (async () => { if (!devic
 
 /* ---- what the screen may ask for ---- */
 /* ---- updates: from GitHub releases of Bill Desk. A download is installed only when GitHub's signed record says
-   Bill Desk's own release workflow built it from main (server/verify.js checks that offline). Admins only. ---- */
+   Bill Desk's own release workflow built it from main (server/verify.js checks that offline). The server is updated by Admins only; the app on a PC by anyone who isn't Read-only. ---- */
 const VDIR = fs.existsSync(path.join(__dirname, 'server', 'verify.js')) ? path.join(__dirname, 'server') : path.join(__dirname, '..', 'server');
 const { verify, newer, RELEASE } = require(path.join(VDIR, 'verify.js'));
 const GH = new Set(['api.github.com', 'github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com']); let upd = { at: 0 }, upBusy = false;
@@ -167,7 +167,7 @@ async function latest(force) { if (!force && Date.now() - upd.at < 6 * 36e5 && !
   return upd; }
 const pubUpd = u => ({ at: u.at, app: u.app, latestApp: u.latestApp, latestServer: u.latestServer, tag: u.tag, url: u.url, error: u.error, busy: upBusy || undefined });
 async function selfUpdate() {
-  if (me?.r != 'Admin') return { error: 'Only an Admin can update Bill Desk' };
+  if (!payer()) return { error: 'A Read-only account can’t update Bill Desk' }; // the app on this PC: any role that can change things. The server: Admin only, enforced by the server
   if (process.platform != 'win32' || DEV) return { error: 'Updates install on the Windows app only' };
   if (upBusy) return { error: 'An update is already running' }; upBusy = true;
   try { const u = await latest(true); if (u.error) return { error: u.error }; if (!newer(u.latestApp, app.getVersion())) return { current: 1 };

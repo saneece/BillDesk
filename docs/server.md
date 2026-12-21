@@ -67,7 +67,7 @@ sudo journalctl -u billdesk -n 30 --no-pager      # recent messages, if somethin
 
 ### From the app (server 1.8.0 and later)
 
-Sign in as an Admin and open **Admin › Server and data › Updates**. Bill Desk checks GitHub for the latest release. Choose **Update**: the server updates first, then the PC you're on. Bill Desk closes and opens again by itself. Other PCs show the update the next time an Admin signs in there.
+Sign in as an Admin and open **Admin › Server and data › Updates**. Bill Desk checks GitHub for the latest release. Choose **Update**: the server updates first, then the PC you're on. Bill Desk closes and opens again by itself. On other PCs, anyone who isn't Read-only can update the app from **Update this PC** on Bill Pay. Only an Admin can update the server.
 
 There's nothing to set up and no key to keep, so a new PC or a rebuilt server needs nothing extra. Before installing anything, the server and the app each check GitHub's signed record of how the file was built. They install it only if it was built by this repository's own release workflow, from the main branch, on GitHub's own machines, recorded in Sigstore's public log, and only if it's newer than what's installed.
 
