@@ -111,3 +111,7 @@ textarea{border:1px solid var(--line);border-radius:8px;background:var(--bg);col
 .aw{flex-wrap:wrap;gap:6px;justify-content:flex-end}
 .aw select{width:160px}
 .aw input[type=date]{width:150px}
+/* when bills are paid: one line per bill */
+.pws{display:grid;gap:4px;max-height:44vh;overflow:auto;padding-right:6px}.pws h3{margin-top:10px}
+.pwr{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.pwr>span{flex:1}.pwr .s{display:block}.pwr input{width:150px}.pwr select{width:230px}
+@media(max-width:640px){.pwr{flex-wrap:wrap}.pwr>span{flex-basis:100%}}

@@ -9,6 +9,17 @@
 - **Saved sign-ins and cards** fill payee forms. They're kept by the app on each PC, locked with your Bill Desk password, or taken from Bitwarden if you use it.
 - A bill marked as paid for a month stays paid for that month, whatever bank activity comes in later.
 
+### When bills are paid
+
+Bill Desk asks this once your bills are in. Change it any time with **Change** on Bill Pay, or in **Admin › Server and data** (or **Data on this PC**).
+
+- **Each on its due date:** Bill Pay lists what's coming up in the next two weeks.
+- **Most on one day of the month:** everything due before the next bill day is paid together.
+
+Either way, any bill or card can be different. Give it its due date, or a day of the month, such as a mortgage on the 1st when everything else is paid on the 15th. A day of the month means the last one on or before the due date. A bill's own setting is also under **Edit**, as **If you pay it, when**.
+
+Card due dates come from your bank. If it doesn't send one, choose a day for that card. Bills that draft by themselves leave on their own dates.
+
 ### Bills with no due date
 
 Some costs come up only when needed, such as game purchases or repairs. When adding or editing a bill, set **Repeats** to **As needed, no due date**. These never show as due or in the forecast. Matching bank charges are sorted to them, and unclear ones are flagged for you. The bill's details show how often it usually comes up and roughly when it's next likely.
@@ -50,7 +61,7 @@ Give a loan its balance, interest rate and the date of that balance, so payments
 
 Card payments: the next one is what's owed on the card now, less anything on a payoff plan. Later ones are the average of the card's payments over the last 6 months, counting what's owed now as this month. Until a card has 3 months to average, later months use what's owed now, and the forecast says so.
 
-Anything whose date has passed with no payment recorded, such as a bill or this bill day's card payment, is counted as going out today and says so. If it's already paid, record or match the payment and the forecast goes up by that much.
+Anything whose date has passed with no payment recorded, such as a bill or a card payment, is counted as going out today and says so. If it's already paid, record or match the payment and the forecast goes up by that much.
 
 ## Statements
 

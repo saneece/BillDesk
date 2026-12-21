@@ -1,7 +1,7 @@
 'use strict';
 const ROLES = require('./roles');
 // Who may change what. Every change arrives as a list of small edits and is checked here, whatever the app's screens show.
-const LISTS = { grps: 1, accts: 1, bills: 1, tx: 1, inc: 1, plans: 1, hold: 1 }, MAPS = { bud: 1, bm: 2, open: 1, stmt: 1, urls: 1, cpaid: 1, dpaid: 1, ag: 1, ck: 1, stc: 1 }, PLAIN = ['bday', 'cush', 'base', 'baseAt', 'custom', 'lfix'];
+const LISTS = { grps: 1, accts: 1, bills: 1, tx: 1, inc: 1, plans: 1, hold: 1 }, MAPS = { bud: 1, bm: 2, open: 1, stmt: 1, urls: 1, cpaid: 1, dpaid: 1, ag: 1, ck: 1, stc: 1, cpon: 1 }, PLAIN = ['bday', 'cush', 'base', 'baseAt', 'custom', 'lfix', 'pmode'];
 const DATE = /^\d{4}-\d\d-\d\d$/, MONTH = /^\d{4}-\d\d$/;
 // Before 1.6 four cards were built in. Data from then gets them as ordinary accounts the household can rename or remove.
 const LEGACY = { amz: 'Amazon Visa', cos: 'Costco Visa', rob: 'Robinhood Gold', ppl: 'PayPal' };
@@ -15,19 +15,21 @@ const key = k => { if (typeof k != 'string' || !k || k.length > 60 || ['__proto_
 const num = (v, lo = 0, hi = 1e7) => typeof v == 'number' && Number.isFinite(v) && v >= lo && v <= hi, str = (v, n = 200) => typeof v == 'string' && v.length <= n, day = v => str(v, 10) && DATE.test(v) && !isNaN(Date.parse(v));
 const site = v => { if (v === '') return true; try { const u = new URL(v); return str(v, 500) && u.protocol == 'https:' && !u.username && !u.password && u.hostname.includes('.'); } catch { return false; } };
 const flag = v => v === 0 || v === 1 || typeof v == 'boolean';
+// when one bill or card is paid, if not with the rest: on its due date, on the bill day, or on a day of the month
+const ponOk = v => v === 'due' || v === 'day' || Number.isInteger(v) && v >= 1 && v <= 31;
 const F = {
   grps: { name: v => label(v, 40) && v.trim(), spend: flag, ord: v => num(v, 0, 1000) },
   accts: { name: v => label(v, 40) && v.trim(), kind: v => ['checking', 'savings', 'card', 'invest', 'pass'].includes(v), who: v => label(v, 30), closed: flag, via: v => v === '' || OPEN.includes(v) && !CARDS.includes(v) && v != 'cash' },
-  bills: { name: v => str(v, 80) && v, cat: v => str(v, 30) && v, next: day, amt: v => num(v), acct: v => ACCTS.includes(v), auto: flag, freq: v => [.25, .5, 1, 3, 6, 12].includes(v), var: flag, f: v => Array.isArray(v) && v.length <= 20 && v.every(r => Array.isArray(r) && r.length == 2 && r.every(x => str(x, 200))), url: site, snooze: flag, adhoc: flag, loan: v => v === null || v && typeof v == 'object' && num(v.bal) && num(v.rate, 0, 100) && day(v.d) && (v.esc === undefined || num(v.esc)) && (v.extra === undefined || num(v.extra)) && (v.bank === undefined || flag(v.bank)) && (v.orig === undefined || num(v.orig) && v.orig > 0 && day(v.d0) && num(v.term, 1, 600) && Number.isInteger(v.term)) && Object.keys(v).every(k => ['bal', 'rate', 'd', 'esc', 'extra', 'bank', 'orig', 'd0', 'term'].includes(k)) },
+  bills: { name: v => str(v, 80) && v, cat: v => str(v, 30) && v, next: day, amt: v => num(v), acct: v => ACCTS.includes(v), auto: flag, freq: v => [.25, .5, 1, 3, 6, 12].includes(v), var: flag, f: v => Array.isArray(v) && v.length <= 20 && v.every(r => Array.isArray(r) && r.length == 2 && r.every(x => str(x, 200))), url: site, snooze: flag, pon: ponOk, adhoc: flag, loan: v => v === null || v && typeof v == 'object' && num(v.bal) && num(v.rate, 0, 100) && day(v.d) && (v.esc === undefined || num(v.esc)) && (v.extra === undefined || num(v.extra)) && (v.bank === undefined || flag(v.bank)) && (v.orig === undefined || num(v.orig) && v.orig > 0 && day(v.d0) && num(v.term, 1, 600) && Number.isInteger(v.term)) && Object.keys(v).every(k => ['bal', 'rate', 'd', 'esc', 'extra', 'bank', 'orig', 'd0', 'term'].includes(k)) },
   tx: { date: day, desc: v => str(v, 120) && v, amt: v => num(v, -1e7), /* below zero is a refund */ acct: v => ACCTS.includes(v), cat: v => str(v, 30), type: v => ['spend', 'card', 'income'].includes(v), st: v => ['Recorded', 'By hand', 'Expected', 'Cleared'].includes(v), bill: v => str(v, 60), conf: v => str(v, 80), txn: v => str(v, 80), by: v => str(v, 60), to: v => CARDS.includes(v), cm: v => MONTH.test(v), al: v => v && typeof v == 'object' && Object.entries(v).every(([k, a]) => key(k) && num(a)), at: v => num(v, 0, 1e14), rev: v => num(v), px: v => str(v, 80), px2: v => str(v, 80), py: v => str(v, 80), dd: v => str(v, 60), nd: flag, note: v => str(v, 200), src: v => v === 'sheet' },
   inc: { who: v => str(v, 60), label: v => str(v, 60), kind: v => ['week', 'two', 'four', 'semi', 'month', 'nth', 'once', 'irr'].includes(v), amt: v => num(v), sv: v => num(v), sva: v => v === '' || OPEN.includes(v), anchor: day, d1: v => num(v, 1, 31), d2: v => num(v, 1, 31), w: v => num(v, 0, 6), n: v => num(v, -1, 5), shift: v => ['before', 'after', 'none'].includes(v), off: v => Array.isArray(v) && v.length < 20 && v.every(x => str(x, 60)), extra: v => Array.isArray(v) && v.length < 200 && v.every(day) },
   plans: { k: v => CARDS.includes(v), n: v => str(v, 80) && v, type: v => ['promo', 'fixed'].includes(v), amt: v => num(v), cnt: v => num(v, 0, 60), by: v => v === '' || day(v), fix: v => num(v), m0: v => MONTH.test(v) }
 };
 F.hold = F.bills;
 const REQ = { grps: ['name', 'spend'], accts: ['name', 'kind', 'who'], bills: ['name', 'cat', 'next', 'amt', 'acct', 'auto', 'freq'], tx: ['date', 'desc', 'amt', 'acct', 'type', 'st'], inc: ['who', 'label', 'kind', 'amt'], plans: ['k', 'n', 'type', 'amt', 'm0'] }; REQ.hold = REQ.bills;
-const mapOk = (p, v) => ({ bud: () => num(v), bm: () => p.length == 3 && MONTH.test(p[1]) && num(v), open: () => OPEN.includes(p[1]) && (v === null || num(v, -1e7)), stmt: () => CARDS.includes(p[1]) && (v === null || v && MONTH.test(v.m) && num(v.amt) && Object.keys(v).length == 2), urls: () => CARDS.includes(p[1]) && (v === 'phone' || site(v)), cpaid: () => CARDS.includes(p[1]) && MONTH.test(v), dpaid: () => CARDS.includes(p[1]) && day(v), ck: () => str(p[1], 30) && ['save', 'spend'].includes(v),
+const mapOk = (p, v) => ({ cpon: () => CARDS.includes(p[1]) && ponOk(v), bud: () => num(v), bm: () => p.length == 3 && MONTH.test(p[1]) && num(v), open: () => OPEN.includes(p[1]) && (v === null || num(v, -1e7)), stmt: () => CARDS.includes(p[1]) && (v === null || v && MONTH.test(v.m) && num(v.amt) && Object.keys(v).length == 2), urls: () => CARDS.includes(p[1]) && (v === 'phone' || site(v)), cpaid: () => CARDS.includes(p[1]) && MONTH.test(v), dpaid: () => CARDS.includes(p[1]) && day(v), ck: () => str(p[1], 30) && ['save', 'spend'].includes(v),
   /* what a category puts on statements: all its payments, only ones paid by hand, or none. ~cards is card payments, ~set means the household has chosen */ stc: () => str(p[1], 30) && ['all', 'self', 'off'].includes(v), /* whether a category is money set aside rather than spent */ ag: () => OPEN.includes(p[1]) && typeof v == 'string' && /^g[a-z0-9]{1,40}$/.test(v) })[p[0]]();
-const plainOk = (k, v) => ({ bday: () => num(v, 1, 31) && Number.isInteger(v), cush: () => num(v), base: () => day(v), baseAt: () => num(v, 0, 1e14), lfix: () => v === 0 || v === 1, custom: () => Array.isArray(v) && v.length <= 100 && v.every(x => str(x, 30) && x) })[k]();
+const plainOk = (k, v) => ({ pmode: () => ['', 'day', 'due', 'new'].includes(v), bday: () => num(v, 1, 31) && Number.isInteger(v), cush: () => num(v), base: () => day(v), baseAt: () => num(v, 0, 1e14), lfix: () => v === 0 || v === 1, custom: () => Array.isArray(v) && v.length <= 100 && v.every(x => str(x, 30) && x) })[k]();
 
 // edits: [{p:[list,id,field], v, was}] or [{p:[list,id], v:{...}}] or [{p:[list,id], del:1}]
 // Which right each kind of change needs. The role's rights come with `who`; tests and old callers can pass just a role.
@@ -43,7 +45,7 @@ function apply(state, edits, who, now, today) {
       if (p.length == 2 && e.del) {
         if (!old) continue;
         if (!(top == 'tx' ? may('fix') || (may('pay') || may('buy')) && old.uid == who.id && now - old.at < 864e5 : may(NEED[top]))) no('Your role can’t remove that'); if (top == 'grps' && Object.values(s.ag || {}).includes(id)) bad('Move its accounts to another group first'); if (top == 'accts' && id != 'checking' && inUse(s, id)) bad(`${old.name} has payments or bills recorded on it, so it can’t be removed. Rename it instead.`);
-        list.splice(i, 1); if (top == 'accts') { known(s); if (s.ag) delete s.ag[id]; }
+        list.splice(i, 1); if (top == 'accts') { known(s); if (s.ag) delete s.ag[id]; if (s.cpon) delete s.cpon[id]; }
       } else if (p.length == 2) {
         const v = e.v; if (!v || typeof v != 'object' || Array.isArray(v)) bad('Bad item'); if (old) bad('That item already exists');
         if (top != 'tx') need(NEED[top]);
@@ -61,7 +63,7 @@ function apply(state, edits, who, now, today) {
       }
     } else if (MAPS[top]) {
       if (p.length != 1 + MAPS[top]) bad('Bad change');
-      need({ open: 'balances', stmt: 'pay', cpaid: 'pay', dpaid: 'pay', urls: 'sites', ag: 'accounts', bud: 'plan', ck: 'plan', stc: 'plan' }[top] || (top == 'bm' && id >= today.slice(0, 7) && may('month') ? 'month' : 'plan'));
+      need({ open: 'balances', stmt: 'pay', cpaid: 'pay', dpaid: 'pay', urls: 'sites', ag: 'accounts', bud: 'plan', ck: 'plan', stc: 'plan', cpon: 'plan' }[top] || (top == 'bm' && id >= today.slice(0, 7) && may('month') ? 'month' : 'plan'));
       let m = s[top] ??= {}; if (p.length == 3) m = m[id] ??= {}; const k = p.at(-1);
       if (e.del) { delete m[k]; if (top == 'bm' && !Object.keys(m).length) delete s.bm[id]; } else { if (!mapOk(p, e.v)) bad(`Bad value for ${k}`); m[k] = e.v; }
     } else if (PLAIN.includes(top) && p.length == 1 && !e.del) { need(['base', 'baseAt'].includes(top) ? 'balances' : 'plan'); if (!plainOk(top, e.v)) bad(`Bad value for ${top}`); s[top] = e.v; }
@@ -69,12 +71,13 @@ function apply(state, edits, who, now, today) {
   }
   return s;
 }
-const empty = today => ({ base: today, baseAt: 0, bday: 15, cush: 500, custom: [], open: { checking: null, cash: null }, stmt: {}, cpaid: {}, dpaid: {}, urls: {}, ck: {}, stc: {}, bud: {}, bm: {}, inc: [], bills: [], hold: [], plans: [], tx: [], accts: [], grps: [], ag: {} });
+const empty = today => ({ base: today, baseAt: 0, bday: 15, pmode: 'new', cpon: {}, cush: 500, custom: [], open: { checking: null, cash: null }, stmt: {}, cpaid: {}, dpaid: {}, urls: {}, ck: {}, stc: {}, bud: {}, bm: {}, inc: [], bills: [], hold: [], plans: [], tx: [], accts: [], grps: [], ag: {} });
 // A whole starting file goes through the same checks as ordinary edits.
 function importAll(data, who, now, today) {
   const s = empty(today); known(s); if (!data || typeof data != 'object') bad('That isn’t a Bill Desk starting file'); data = legacyCards({ ...data, accts: [...(Array.isArray(data.accts) ? data.accts : [])] });
   for (const t of Object.keys(LISTS)) { const ids = new Set(); for (const it of data[t] || []) { key(it.id); if (ids.has(it.id)) bad('Duplicate item ' + it.id); ids.add(it.id); const o = { id: it.id }; for (const [k, v] of Object.entries(it)) { if (k == 'id') continue; if (k == 'uid') { if (str(v, 60)) o.uid = v; continue; } if (!F[t][key(k)] || !F[t][k](v)) bad(`Bad ${k} in ${it.id}`); o[k] = v; } for (const k of REQ[t]) if (!(k in o)) bad(`Missing ${k} in ${it.id}`); if (t == 'accts' && (!ACID.test(it.id) || it.id == 'checking' && (o.kind != 'checking' || o.who))) bad('Bad account ' + it.id); s[t].push(o); } if (t == 'accts') known(s); }
-  for (const t of Object.keys(MAPS)) for (const [k, v] of Object.entries(data[t] || {})) { key(k); if (t == 'bm') { for (const [c, x] of Object.entries(v)) { key(c); if (!mapOk(['bm', k, c], x)) bad('Bad budget'); (s.bm[k] ??= {})[c] = x; } } else { if (t == 'ag' && !OPEN.includes(k)) continue; /* a removed account */ if (!mapOk([t, k], v)) bad(`Bad value for ${k}`); s[t][k] = v; } }
+  for (const t of Object.keys(MAPS)) for (const [k, v] of Object.entries(data[t] || {})) { key(k); if (t == 'bm') { for (const [c, x] of Object.entries(v)) { key(c); if (!mapOk(['bm', k, c], x)) bad('Bad budget'); (s.bm[k] ??= {})[c] = x; } } else { if (t == 'cpon' && !CARDS.includes(k) || t == 'ag' && !OPEN.includes(k)) continue; /* a removed account */ if (!mapOk([t, k], v)) bad(`Bad value for ${k}`); s[t][k] = v; } }
+  if (!('pmode' in data) && 'bday' in data) delete s.pmode; // a copy from before 1.13 pays on its bill day
   for (const k of PLAIN) if (k in data) { if (!plainOk(k, data[k])) bad(`Bad value for ${k}`); s[k] = data[k]; }
   return groups(s);
 }

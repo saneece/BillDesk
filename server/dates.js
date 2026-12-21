@@ -17,8 +17,13 @@ const paydays=(p,a,b)=>{const lo=add(a,-12),hi=add(b,12),o=new Set();
  else if(['semi','month','nth'].includes(p.kind))for(let m=addM(a.slice(0,8)+'01',-1);m<=hi;m=addM(m,1)){const l=+add(addM(m,1),-1).slice(8),y=n=>m.slice(0,8)+String(Math.min(n,l)).padStart(2,'0');if(p.kind=='nth')o.add(nth(+m.slice(0,4),+m.slice(5,7)-1,p.w,p.n));else{o.add(y(p.d1));if(p.kind=='semi')o.add(y(p.d2))}}
  return[...o].map(s=>adj(p,s)).filter(x=>x.date>a&&x.date<=b).map(x=>({...x,who:p.who,amt:Math.round((p.amt-(p.sv||0))*100)/100,sv:p.sv||0,full:p.amt})).sort((x,y)=>x.date<y.date?-1:1)};
 const step=(d,f)=>f==.5?add(d,14):f==.25?add(d,7):addM(d,f);
+/* When a bill or card is paid. pmode is the household's way: 'day' (most on one bill day, bday), 'due' (each on its due date),
+   'new' (a new install that hasn't chosen: due dates until it does), or absent (from before 1.13: one bill day, not yet confirmed).
+   own is one bill's exception: 'due', 'day', or a day of the month. A day of the month means the last one on or before the due date. */
+const dayIn=(m,n)=>{const l=add(addM(m+'-01',1),-1);return n>=+l.slice(8)?l:m+'-'+String(n).padStart(2,'0')},onDay=(d,n)=>{const c=dayIn(d.slice(0,7),n);return c<=d?c:dayIn(addM(d.slice(0,7)+'-01',-1).slice(0,7),n)};
+const payWay=(s,own)=>own||(s.pmode=='due'||s.pmode=='new'?'due':'day'),payDate=(s,own,due)=>{const w=payWay(s,own);return w=='due'?due:onDay(due,w=='day'?s.bday:+w)};
 /* paying down a loan: every payment first covers that period's interest */
 const payoff=(bal,rate,per,pay)=>{const i=rate/100/per,b0=bal;let n=0,int=0,last=0;while(bal>.004){const it=r2(bal*i);if(pay<=it||++n>2000)return null;int+=it;last=Math.min(pay,r2(bal+it));bal=r2(bal+it-last)}return{n,int:r2(int),total:r2(b0+int),last}};
-const api={payoff,D,K,add,gap,fmt,wd,$$,r2,addM,nth,obs,hol,HN,KIND,PER,ND,adj,paydays,step};
+const api={payoff,dayIn,onDay,payWay,payDate,D,K,add,gap,fmt,wd,$$,r2,addM,nth,obs,hol,HN,KIND,PER,ND,adj,paydays,step};
 if(typeof module!='undefined'&&module.exports)module.exports=api;else root.BD=api;
 })(typeof globalThis!='undefined'?globalThis:this);
