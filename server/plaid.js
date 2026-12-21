@@ -81,6 +81,8 @@ function place(P, s, t, as, now, today) { // as: b:trackable, k:card, c:category
   return false;
 }
 const est = (s, b) => { if (!b.var) return b.amt; const h = s.tx.filter(x => x.bill == b.id).sort((p, q) => p.date < q.date ? -1 : 1).slice(-6); return h.length ? h.reduce((a, x) => a + x.amt, 0) / h.length : 0; };
+// The part of a paycheck set to go straight to this account: the amount fits, it's near a payday, and that payday's part hasn't arrived yet.
+const split = (s, to, t) => { const a = Math.abs(t.v); return s.inc.filter(p => p.sav > 0 && p.savto == to && Math.abs(p.sav - a) <= (p.savp ? Math.max(1, p.sav * .2) : 1)).map(p => [p, paydays(p, add(t.d, -6), add(t.d, 4))[0]]).filter(([p, d]) => d && !s.tx.some(x => x.dd == p.id && x.acct == to && Math.abs(gap(x.date, t.d)) <= 5)).sort((x, y) => Math.abs(x[0].sav - a) - Math.abs(y[0].sav - a))[0]?.[0]; };
 function sortOne(P, s, t, now, today) { LINKS = P;
   const to = where(P).get(t.a), amt = Math.abs(t.v), out = t.v > 0, ask = g => { t.k = '?'; if (g) t.s = g; else delete t.s; };
   if (apart(s, to)) { t.k = 'own'; delete t.s; twin(P, s, t); return; } // kept apart, so it's only listed on its own page
@@ -101,7 +103,8 @@ function sortOne(P, s, t, now, today) { LINKS = P;
   if (out && cards(s).includes(to) && FEE.test(t.n) && !ruleFor(P, s, t)) { place(P, s, t, 'c:Interest and fees', now, today); return; }
   const paired = !cards(s).includes(to) && twin(P, s, t), rule = ruleFor(P, s, t); if (rule && ('xmr'.includes(rule[0]) || !'idn'.includes(rule[0]) == out) && place(P, s, t, rule, now, today)) return;
   if (paired) { t.k = 'skip'; delete t.s; return; }
-  if (acc(s, to)?.kind == 'savings' && moves(t)) { t.k = 'skip'; delete t.s; return; } // money put aside or taken back, not spending or income
+  if (!out && !t.ch) { const p = split(s, to, t); if (p && place(P, s, t, 'd:' + p.id, now, today)) return; }
+ if (acc(s, to)?.kind == 'savings' && moves(t)) { t.k = 'skip'; delete t.s; return; } // money put aside or taken back, not spending or income
   if (!out && acc(s, to)?.kind == 'savings') { const near = /interest/i.test(t.n + t.c) ? [] : s.inc.filter(p => p.kind != 'irr').map(p => [p.id, Math.min(...paydays(p, add(t.d, -4), add(t.d, 4)).map(d => Math.abs(gap(d.date, t.d))))]).filter(p => p[1] < 5).sort((p, q) => p[1] - q[1]); return ask(near.length && near[0][1] != near[1]?.[1] ? 'd:' + near[0][0] : 'i:'); }
   if (!out && !spendAcc(s, to) && /^INCOME/.test(t.c)) { const n = s.inc.filter(p => p.kind != 'irr' && paydays(p, add(t.d, -4), add(t.d, 4)).length); return ask(n.length == 1 ? 'd:' + n[0].id : 'i:'); } // pay landing in an account that isn't for spending
   if (!out) { const c = s.inc.filter(p => p.kind != 'irr' && net(p) > 0 && Math.abs(net(p) - amt) <= net(p) * .2 && paydays(p, add(t.d, -5), add(t.d, 4)).length).sort((p, q) => Math.abs(net(p) - amt) - Math.abs(net(q) - amt)); if (c.length && (c.length == 1 || Math.abs(c[0].amt - amt) < Math.abs(c[1].amt - amt) / 2)) { place(P, s, t, 'i:' + c[0].id, now, today); return; } return ask(/^INCOME/.test(t.c) ? 'i:' + (c[0]?.id || '') : /^TRANSFER/.test(t.c) ? 'x:' : 'i:'); }

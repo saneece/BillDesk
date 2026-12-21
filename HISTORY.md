@@ -2,6 +2,14 @@
 
 The Windows app and the server have their own version numbers. Each release says which server it needs.
 
+## App 1.13.1, server 1.9.1
+
+- **Part of a paycheck that goes straight to savings is now set on the paycheck.** Enter the whole take-home, then the part that goes to savings, as an amount or a percent, and which account it goes to. Bill Desk works out the dollars and shows what reaches checking. The forecast uses what reaches checking.
+- **The savings deposit is matched to that pay by itself** when it arrives near payday, and it counts toward the Savings budget.
+- **Forecast points out savings that may be counted twice**, such as a savings bill that takes the same amount out of checking that the employer already sends straight to savings. Say it's the same money to stop tracking the bill, or that they're separate to keep both. Nothing is changed until you choose.
+- If your bank already shows a deposit like this, Bill Desk offers its amount and account to fill in.
+- Bills paid from a savings account no longer come out of checking in the forecast.
+
 ## App 1.13.0, server 1.9.0
 
 - **Choose when each bill is paid.** Pay each bill on its due date, or most on one day of the month. Any bill or credit card can be different: on its due date, or on a day of its own, such as a mortgage on the 1st with everything else on the 15th. Bill Pay, the calendar and the forecast all follow it.

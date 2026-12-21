@@ -63,6 +63,12 @@ Card payments: the next one is what's owed on the card now, less anything on a p
 
 Anything whose date has passed with no payment recorded, such as a bill or a card payment, is counted as going out today and says so. If it's already paid, record or match the payment and the forecast goes up by that much.
 
+### Pay that goes partly to savings
+
+If an employer sends part of each check straight to savings, set it on that income under **Accounts › Income › Edit**. Enter the whole take-home, then what **Goes straight to savings**: a set amount or a percent, and the account. The forecast uses only what reaches checking, and the deposit into savings is matched to that pay by itself.
+
+Don't also track it as a bill, or it comes out of checking twice. If you do, Forecast says so and asks which is right. Money you move from checking to savings yourself is different: keep that as a bill or a move.
+
 ## Statements
 
 **Statements** lists what you paid in a month, with each payment's date and confirmation number. Use the arrows to go back through earlier years.
