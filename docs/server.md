@@ -65,6 +65,29 @@ sudo journalctl -u billdesk -n 30 --no-pager      # recent messages, if somethin
 
 ## Updating
 
+### From the app (server 1.8.0 and later)
+
+Sign in as an Admin and open **Admin › Server and data › Updates**. Bill Desk checks GitHub for the latest release. Choose **Update**: the server updates first, then the PC you're on. Bill Desk closes and opens again by itself. Other PCs show the update the next time an Admin signs in there.
+
+There's nothing to set up and no key to keep, so a new PC or a rebuilt server needs nothing extra. Before installing anything, the server and the app each check GitHub's signed record of how the file was built. They install it only if it was built by this repository's own release workflow, from the main branch, on GitHub's own machines, recorded in Sigstore's public log, and only if it's newer than what's installed.
+
+On the server, two small services do the work:
+
+| Service | Runs as | Does |
+|---|---|---|
+| `billdesk-fetch` | its own account, `billdesk-update`, which can't read your data, key or settings | downloads the new server package from GitHub and checks its signature |
+| `billdesk-install` | root, with no network access | reads the download once, checks it again, then runs its `install.sh` |
+
+The Bill Desk service itself never downloads or installs anything: it only leaves a request for `billdesk-fetch`. To see what happened during the last update:
+
+```sh
+sudo journalctl -u billdesk-fetch -u billdesk-install -n 40 --no-pager
+```
+
+The server needs to reach GitHub on port 443 for this. If it can't, update by hand as below.
+
+### By hand
+
 Back up first, then run the newer installer. Your data, key and certificate are kept, so PCs don't need a new connection code.
 
 ```sh
@@ -121,4 +144,4 @@ Run `sudo ./install.sh NEW-ADDRESS` from the server package, then paste the new 
 
 ## Banks
 
-`billdesk-plaid` is the only part that uses the internet. It calls out to Plaid on port 443, and nothing can call in. It runs under its own account and can't read your data or the key. See [Linking banks](banks.md).
+`billdesk-plaid` calls out to Plaid on port 443, and nothing can call in. (The only other part that uses the internet is `billdesk-fetch`, and only when an Admin chooses Update.) It runs under its own account and can't read your data or the key. See [Linking banks](banks.md).

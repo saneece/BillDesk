@@ -7,7 +7,7 @@ APP=$(node -p "require('./app/package.json').version")
 SRV=$(node -p "require('./server/package.json').version")
 MAKENSIS=${MAKENSIS:-makensis}
 rm -rf release app/dist && mkdir -p release/Bill-Desk-Server
-cp server/*.js server/package.json server/*.service server/install.sh server/README.txt release/Bill-Desk-Server/
+cp server/*.js server/package.json server/*.service server/*.path server/install.sh server/README.txt release/Bill-Desk-Server/
 chmod 755 release/Bill-Desk-Server/install.sh
 # byte-for-byte the same wherever it is built, so a local build can be checked against the signed one
 chmod 644 release/Bill-Desk-Server/*; chmod 755 release/Bill-Desk-Server/install.sh

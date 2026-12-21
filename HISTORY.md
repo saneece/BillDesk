@@ -2,8 +2,12 @@
 
 The Windows app and the server have their own version numbers. Each release says which server it needs.
 
-## App 1.11.1, server 1.7.1
+## App 1.12.0, server 1.8.0
 
+- **Update Bill Desk from the app.** Admins see when a new release is out. **Admin › Server and data › Update** updates the server first, then the PC you're on, which closes and opens again by itself. Other PCs show the update the next time an Admin signs in there.
+- **Only genuine releases are installed.** Before installing anything, the server and the app check GitHub's signed record of how the file was built: by this repository's release workflow, from main, on GitHub's own machines, recorded in Sigstore's public log. A release must also be newer than what's installed. There's no key to create or keep, so a new PC or a rebuilt server needs nothing extra.
+- On the server, the download runs under its own account that can't read your data, keys or settings, and the install runs as root with no network access. The Bill Desk service itself only leaves a request.
+- Server packages are now built byte-for-byte the same every time, so anyone can rebuild one and compare it with the signed release.
 - **Every recorded line can be edited.** Under Accounts, a line with nothing to choose now has an **Edit** button, and every line's details have **Edit** too. Change its name, category and sub category, amount, date, account or confirmation number. A line that came from your bank keeps the bank's amount, date and account; change what it was with **What it was** in its details.
 - **Remove a line that didn't happen**, such as a draft Bill Desk expected that never came. Remove can be undone right after.
 - **Charges that paid for a pass-through purchase** (such as checking paying PayPal) no longer show as Leave it out. They say **Matched, not counted** and name the purchase they paid for. **Review the match** shows both sides, opens the other one, and if the match is wrong, lets you choose what the charge really was. Both are then counted on their own and aren't matched again.

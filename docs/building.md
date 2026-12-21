@@ -14,7 +14,9 @@ server/       Bill Desk server (Node.js, no dependencies)
   server.js   HTTPS API, sessions, users and roles
   rules.js    what may change, and by whom
   plaid.js    sorting bank activity
-  plaid-relay.js  the only part that reaches the internet
+  plaid-relay.js  reaches Plaid for bank data
+  verify.js   checks GitHub's signed build record of a release file (also used by the app)
+  update-fetch.js, update-install.js  updates started from the app, with their systemd units
   install.sh  Debian installer
 docs/         these guides
 tools/        build-release.sh, which builds a release
