@@ -2,6 +2,11 @@
 
 The Windows app and the server have their own version numbers. Each release says which server it needs.
 
+## App 1.12.2, server 1.8.1
+
+- **Updating this PC from the app no longer leaves Bill Desk unable to open.** Bill Desk now closes every part of itself before an update, and the installer waits until all of Bill Desk's files are free, not just until its window closes. If they're still in use after a minute, it changes nothing and reopens the version you have.
+- If an update from the app doesn't install, Bill Desk says why the next time it opens.
+
 ## App 1.12.1, server 1.8.1
 
 The first release with updates from the app. (1.12.0 and server 1.8.0 were test builds only.)

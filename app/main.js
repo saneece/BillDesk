@@ -165,7 +165,15 @@ async function latest(force) { if (!force && Date.now() - upd.at < 6 * 36e5 && !
     upd = { at: Date.now(), app: app.getVersion(), latestApp: ver(ex), latestServer: ver(tz), tag: String(r.tag_name || '').slice(0, 30), url: /^https:\/\/github\.com\//.test(r.html_url) ? r.html_url : '', exe: ex && { url: ex.browser_download_url, digest: ex.digest || '' } };
   } catch (e) { upd = { at: Date.now(), app: app.getVersion(), error: 'Couldn’t check for updates: ' + String(e.message || e).slice(0, 160) }; }
   return upd; }
-const pubUpd = u => ({ at: u.at, app: u.app, latestApp: u.latestApp, latestServer: u.latestServer, tag: u.tag, url: u.url, error: u.error, busy: upBusy || undefined });
+// Close everything Bill Desk started (payee-site helpers, sign-ins, the local server), then exit outright, so the
+// installer finds every file free. A normal quit can leave parts running for a while.
+async function quitForUpdate() { ended = true; for (const w of BrowserWindow.getAllWindows()) try { w.hide(); } catch { /* gone */ } if (!closed()) win.hide();
+  await Promise.race([Promise.all([...[...pages.keys()].map(stop), depart(), token ? call('POST', '/api/logout', {}) : 0]), new Promise(r => setTimeout(r, 6000))]).catch(() => {});
+  stopLocal(); app.exit(0); }
+// What the installer left when an update from inside the app didn't install. Shown once.
+const lastFail = () => { const f = path.join(app.getPath('userData'), 'update-result.txt'); try { const t = fs.readFileSync(f, 'utf8').slice(0, 300); fs.rmSync(f, { force: true }); return t; } catch { return ''; } };
+let failNote = null;
+const pubUpd = u => ({ at: u.at, app: u.app, latestApp: u.latestApp, latestServer: u.latestServer, tag: u.tag, url: u.url, error: u.error, busy: upBusy || undefined, failed: (() => { const t = failNote ?? lastFail(); failNote = ''; return t || undefined; })() });
 async function selfUpdate() {
   if (!payer()) return { error: 'A Read-only account can’t update Bill Desk' }; // the app on this PC: any role that can change things. The server: Admin only, enforced by the server
   if (process.platform != 'win32' || DEV) return { error: 'Updates install on the Windows app only' };
@@ -178,8 +186,8 @@ async function selfUpdate() {
     const dir = path.join(app.getPath('userData'), 'updates'); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
     const f = path.join(dir, `Bill-Desk-Setup-${u.latestApp}.exe`); fs.writeFileSync(f, exe);
     if (crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex') != d) return { error: 'The download changed on disk, so nothing was installed.' };
-    spawn(f, ['/S'], { detached: true, stdio: 'ignore', windowsHide: true }).unref(); // waits for Bill Desk to close, installs, then opens it again
-    setTimeout(() => app.quit(), 400); return { ok: 1, version: u.latestApp };
+    spawn(f, ['/S'], { detached: true, stdio: 'ignore', windowsHide: true }).unref(); // waits until every part of Bill Desk has exited, installs, then opens it again
+    setTimeout(quitForUpdate, 400); return { ok: 1, version: u.latestApp };
   } catch (e) { return { error: 'The update didn’t download: ' + String(e.message || e).slice(0, 200) }; } finally { upBusy = false; } }
 const handlers = { ...Object.fromEntries(Object.entries(V).map(([k, f]) => [k, a => payer() && prefs ? f(a) : { off: 1 }])),
   boot: async () => { try { const c = JSON.parse(fs.readFileSync(confFile(), 'utf8')); server = c.local ? { local: 1, host: 'This PC' } : parseCode(c.code); } catch { /* first run */ } if (!server) return { need: 'code' }; if (server.local) { const r = await startLocal(); if (r.error) return { need: 'retry', error: r.error, local: 1 }; } const h = await call('GET', '/api/hello'); return h.error ? { need: 'retry', error: h.error } : h.setup ? { need: 'setup', at: server.host } : (recall(), { need: 'login', at: server.host, me: await resume(), user: lastUser }); },

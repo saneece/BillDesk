@@ -27,26 +27,66 @@ VIAddVersionKey "LegalCopyright" "Household"
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
 
+; Bill Desk's files are free only once every part of it has exited, not just its window. A running file can't be
+; opened for writing, so each one is tried. Sets $2 to 1 if any is still in use.
+!macro TryFile F ID
+  IfFileExists "${F}" 0 free_${ID}
+  ClearErrors
+  FileOpen $4 "${F}" a
+  IfErrors used_${ID}
+  FileClose $4
+  Goto free_${ID}
+  used_${ID}:
+  StrCpy $2 1
+  free_${ID}:
+!macroend
+Function InUse
+  StrCpy $2 0
+  FindWindow $0 "" "Bill Desk"
+  StrCmp $0 0 +2
+  StrCpy $2 1
+  !insertmacro TryFile "$INSTDIR\Bill Desk.exe" exe
+  !insertmacro TryFile "$INSTDIR\resources\edge\edgeview.exe" edge
+FunctionEnd
+
+; Written for Bill Desk to show the next time it opens, when an update from inside the app didn't install
+Function SayFailed
+  CreateDirectory "$APPDATA\Bill Desk"
+  FileOpen $4 "$APPDATA\Bill Desk\update-result.txt" w
+  FileWrite $4 "$5"
+  FileClose $4
+FunctionEnd
+
 Function .onInit
-  ; Bill Desk has to be closed so its files can be replaced. An update from inside the app runs this silently
-  ; while Bill Desk closes itself, so wait for it (up to 30 seconds) instead of asking.
-  IfSilent 0 check
+  ; An update from inside the app runs this silently while Bill Desk closes itself. Wait up to a minute for every
+  ; part of it to exit. If it doesn't, change nothing, reopen the version that's installed, and say why.
+  IfSilent 0 ask
   StrCpy $1 0
   wait:
-  FindWindow $0 "" "Bill Desk"
-  StrCmp $0 0 done
+  Call InUse
+  StrCmp $2 0 done
   IntOp $1 $1 + 1
-  IntCmp $1 60 giveup 0 giveup
+  IntCmp $1 120 giveup 0 giveup
   Sleep 500
   Goto wait
   giveup:
+  StrCpy $5 "Bill Desk ${VERSION} wasn't installed because Bill Desk was still running. Nothing was changed. Try the update again."
+  Call SayFailed
+  Exec '"$INSTDIR\Bill Desk.exe"'
   Abort
-  check:
-  FindWindow $0 "" "Bill Desk"
-  StrCmp $0 0 done
-  MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Close Bill Desk first, then choose Retry." IDRETRY check
+  ask:
+  ; Bill Desk has to be closed so its files can be replaced
+  Call InUse
+  StrCmp $2 0 done
+  MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Close Bill Desk first, then choose Retry. If it's already closed, wait a few seconds: it may still be finishing." IDRETRY ask
   Abort
   done:
+FunctionEnd
+
+Function .onInstFailed
+  IfSilent 0 +3
+  StrCpy $5 "Bill Desk ${VERSION} didn't finish installing. Run Bill-Desk-Setup-${VERSION}.exe from the release page to repair it."
+  Call SayFailed
 FunctionEnd
 
 Section "Bill Desk"
