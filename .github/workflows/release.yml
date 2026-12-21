@@ -14,8 +14,8 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Read versions
@@ -39,7 +39,7 @@ jobs:
         run: sh tools/build-release.sh
       - name: Keep the test build
         if: steps.seen.outputs.skip != '1' && github.ref != 'refs/heads/main'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: Bill-Desk-test-${{ steps.v.outputs.app }}
           path: release/
