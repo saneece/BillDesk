@@ -1,0 +1,38 @@
+[Unit]
+Description=Bill Desk bank relay (Plaid, read-only calls)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=billdesk-plaid
+Group=billdesk-plaid
+ExecStart=/usr/bin/node /opt/billdesk/plaid-relay.js
+Restart=on-failure
+RestartSec=3
+RuntimeDirectory=billdesk-plaid
+RuntimeDirectoryMode=0750
+UMask=0007
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+InaccessiblePaths=-/etc/billdesk -/var/lib/billdesk
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+LockPersonality=yes
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+# Nothing can connect in: it listens only on a local socket
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,11 @@
+node_modules/
+app/dist/
+app/server/
+app/edge/build/
+*.dat
+*.log
+.DS_Store
+# household data never belongs here
+*-starting-data.json
+*history*.json
+test/

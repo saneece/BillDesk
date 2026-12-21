@@ -1,0 +1,23 @@
+Bill Desk
+Copyright (c) 2026 saneece (https://github.com/saneece). All rights reserved.
+
+This source code is published so that people can read it and see how Bill Desk
+works. No license is granted to copy, modify, merge, publish, distribute,
+sublicense or sell the software or any part of it, in source or compiled form,
+without prior written permission from the copyright holder.
+
+You may download and run the official releases published at
+https://github.com/saneece/BillDesk/releases for your own personal or
+household use.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE,
+INCLUDING ANY LOSS OF DATA OR ANY MISSED, LATE OR INCORRECT PAYMENT.
+
+Third-party parts keep their own licenses:
+- app/edge/sdk: Microsoft WebView2 SDK headers and loader, see app/edge/sdk/LICENSE.txt
+- Electron, which the Windows app is built on, is distributed under the MIT license

@@ -1,0 +1,76 @@
+# Using Bill Desk
+
+## Bill Pay
+
+**Bill Pay** lists what's due this month and what's been paid. Choose a bill to open its payee's website inside Bill Desk. After you pay, Bill Desk reads the amount and the confirmation number from the receipt page and records them. Anything it can't read, you can type in.
+
+- **Add a bill** adds something new to track.
+- Each bill can keep its payee's website. Use **Change website** on the bill.
+- **Saved sign-ins and cards** fill payee forms. They're kept by the app on each PC, locked with your Bill Desk password, or taken from Bitwarden if you use it.
+- A bill marked as paid for a month stays paid for that month, whatever bank activity comes in later.
+
+### Bills with no due date
+
+Some costs come up only when needed, such as game purchases or repairs. When adding or editing a bill, set **Repeats** to **As needed, no due date**. These never show as due or in the forecast. Matching bank charges are sorted to them, and unclear ones are flagged for you. The bill's details show how often it usually comes up and roughly when it's next likely.
+
+## Budget
+
+Each category has a monthly budget. **Left to spend** totals the spending categories only. Categories marked **Money set aside, not spending**, such as Savings, are shown on their own line. Change that mark under **Edit categorization**.
+
+Loan budgets add themselves up from the bills in the Loans category, unless you type your own amount.
+
+## Accounts
+
+**Accounts** shows every account in groups you control: **Edit accounts › Groups**. Each group either counts toward **Funds available** or doesn't. Use the **Include cash** checkbox on Funds available to count cash on hand or leave it out.
+
+Account types:
+
+| Type | Use it for |
+|---|---|
+| Checking, Savings | Bank accounts |
+| Credit card | Cards you pay off |
+| Investment | Shown by balance only |
+| Pass-through, like PayPal | Services that pay from another account. See [Linking banks](banks.md#pass-through-accounts). |
+
+Any account can be marked **Closed**. Its history is kept, and it's hidden everywhere else.
+
+### Income
+
+Add each paycheck under **Accounts › Income** with what reaches the account you spend from. If part of each check goes straight to savings, sort that deposit as a **direct deposit** when it arrives, and tick **Remember**.
+
+### Loans and payoff plans
+
+Give a loan its balance, interest rate and the date of that balance, so payments recorded after that date are taken off. Add when it started (amount borrowed, first payment, number of payments) to see interest paid so far and whether you're on schedule. **What if we pay extra?** shows the effect of paying more.
+
+**Paying over time** tracks a card balance you're paying down in chunks.
+
+## Statements
+
+**Statements** lists every bill payment for a month, with its date and confirmation number. Use the arrows to go back through earlier years.
+
+## Past payments
+
+**Admin › Data on this PC** (or **Server and data**) › **Past payments** imports a Bill Desk history file of payments from before you used Bill Desk. You see a preview, choose where each payee goes, and nothing current changes. **Remove them** takes them all back out.
+
+## People and roles
+
+Add people under **Admin › Users**. Each person has a role. **Admin › Roles** lists every right and which roles have it:
+
+| Right | Lets a person |
+|---|---|
+| Pay bills | record payments and confirmation numbers |
+| Sort bank activity | sort what the banks sent |
+| Add purchases | record purchases by hand |
+| Update balances | enter balances and cash on hand |
+| Adjust this month's budget | change the current month only |
+| Change payee websites | edit a bill's website |
+| Edit trackables, categories and every month's budget | change bills, categories and budgets |
+| Edit accounts, groups, income, loans and payoff plans | change accounts and money settings |
+| Correct or remove any recorded payment | fix mistakes in past records |
+| Connect banks | manage Plaid and linked banks |
+| Import and export data | save copies, import files, connect other PCs |
+| Manage users and roles | add people, change roles, read the change log |
+
+**Admin** always has every right, so nobody can lock the household out. **Member** and **Read-only** come ready-made, and you can change them, add your own roles, or remove roles nobody has. Everyone can see everything; rights only decide what a person can change. The server enforces them, whatever an app shows.
+
+**Admin › Change log** records who changed what.
