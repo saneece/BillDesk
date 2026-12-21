@@ -18,8 +18,12 @@ install -d -m 755 /opt/billdesk; install -d -m 750 -g billdesk /etc/billdesk
 # A separate account for the only part that reaches the internet. It can't read the data or the keys.
 id billdesk-plaid >/dev/null 2>&1 || useradd --system --user-group --home-dir /nonexistent --shell /usr/sbin/nologin billdesk-plaid
 usermod -aG billdesk-plaid billdesk
+# Updates from the app: one account downloads and checks them (it can't read the data or keys, or install anything),
+# and a root step with no network checks them again and installs them. Nothing to set up and no key to keep.
+id billdesk-update >/dev/null 2>&1 || useradd --system --user-group --home-dir /nonexistent --shell /usr/sbin/nologin billdesk-update
+install -d -m 755 -o billdesk-update -g billdesk-update /var/lib/billdesk-update
 install -m 644 plaid.js plaid-relay.js /opt/billdesk/
-install -m 644 server.js store.js rules.js roles.js dates.js package.json /opt/billdesk/
+install -m 644 server.js store.js rules.js roles.js dates.js verify.js update-fetch.js update-install.js package.json /opt/billdesk/
 new=0
 if [ ! -s /etc/billdesk/key ]; then
   [ ! -e /var/lib/billdesk/billdesk.dat ] || { echo "Found Bill Desk data but not its key. Put the key back in /etc/billdesk/key first."; exit 1; }
@@ -28,10 +32,11 @@ fi
 [ -s /etc/billdesk/tls.key ] || (umask 077; openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 7300 -subj "/CN=billdesk" -keyout /etc/billdesk/tls.key -out /etc/billdesk/tls.crt 2>/dev/null)
 chown root:billdesk /etc/billdesk/key /etc/billdesk/tls.key /etc/billdesk/tls.crt; chmod 640 /etc/billdesk/key /etc/billdesk/tls.key; chmod 644 /etc/billdesk/tls.crt
 printf 'BILLDESK_ADDRESS=%s\nBILLDESK_PORT=8743\nTZ=%s\n' "$ADDR" "$ZONE" > /etc/billdesk/billdesk.env
-install -m 644 billdesk.service billdesk-plaid.service /etc/systemd/system/
-systemctl daemon-reload; systemctl enable -q billdesk-plaid billdesk; systemctl restart billdesk-plaid billdesk
+install -m 644 billdesk.service billdesk-plaid.service billdesk-fetch.service billdesk-fetch.path billdesk-install.service billdesk-install.path /etc/systemd/system/
+systemctl daemon-reload; systemctl enable -q billdesk-plaid billdesk billdesk-fetch.path billdesk-install.path; systemctl restart billdesk-plaid billdesk; systemctl restart billdesk-fetch.path billdesk-install.path
 for _ in $(seq 20); do systemctl is-active -q billdesk && [ -e /var/lib/billdesk/billdesk.dat ] && break; sleep .5; done
 systemctl is-active -q billdesk || { echo "The server didn't start. See: journalctl -u billdesk -n 30"; exit 1; }
+[ -z "${BILLDESK_QUIET:-}" ] || { echo "Bill Desk is running."; exit 0; } # an update from the app: no codes to show
 out="$(runuser -u billdesk -- env BILLDESK_ADDRESS="$ADDR" node /opt/billdesk/server.js code)"
 echo; echo "Bill Desk is running."; echo; echo "Connection code, paste it into the Windows app:"; sed -n 1p <<<"$out"
 setup="$(sed -n 2p <<<"$out")"; [ -z "$setup" ] || { echo; echo "Setup code, used once to create the first Admin:"; echo "$setup"; }

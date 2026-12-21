@@ -1,5 +1,5 @@
 'use strict';
-const { app, utilityProcess, BaseWindow, BrowserWindow, WebContentsView, ipcMain, session, protocol, dialog, Menu, screen, clipboard, safeStorage, powerMonitor, shell } = require('electron');
+const { app, net, utilityProcess, BaseWindow, BrowserWindow, WebContentsView, ipcMain, session, protocol, dialog, Menu, screen, clipboard, safeStorage, powerMonitor, shell } = require('electron');
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), tls = require('tls'), https = require('https'), http = require('http'), os = require('os'), crypto = require('crypto');
 const { detect, dueDate, wording } = require('./detect'), { READER, PICKED } = require('./read'), { Vault, past, family, site, allowed, generate } = require('./vault'), { PROBE, script, CARDS, cardScript } = require('./fill'), { Bitwarden } = require('./bitwarden');
 app.commandLine.appendSwitch('disable-component-update');
@@ -47,7 +47,7 @@ function call(method, url, body, s = server) {
     q.on('timeout', () => q.destroy(new Error('timeout'))); q.on('error', e => ok({ status: 0, off: 1, error: e.code == 'PIN' ? 'This isn’t the server you connected to. Its security certificate is different, so nothing was sent.' : s.local ? 'Bill Desk’s data on this PC isn’t open. Close Bill Desk and open it again.' : 'Can’t reach the Bill Desk server. Check that you’re on your home network and the server is on.' })); if (b) q.write(b); q.end();
   });
 }
-const API = { 'GET state': 1, 'POST change': 1, 'POST password': 1, 'POST users': 1, 'POST roles': 1, ...Object.fromEntries(['keys', 'link', 'finish', 'map', 'sync', 'unlink', 'sort', 'about'].map(x => ['POST plaid/' + x, 1])) };
+const API = { 'GET state': 1, 'POST change': 1, 'POST password': 1, 'POST users': 1, 'POST roles': 1, ...Object.fromEntries(['keys', 'link', 'finish', 'map', 'sync', 'unlink', 'sort', 'about'].map(x => ['POST plaid/' + x, 1])), 'GET update': 1, 'POST update': 1 };
 
 /* ---- payee pages: Microsoft Edge WebView2, one helper per site ---- */
 const cleanUrl = u => { try { const x = new URL(u); return x.protocol == 'https:' && !x.username && !x.password && x.hostname.includes('.') ? x.href : null; } catch { return null; } }, hostOf = u => { try { return new URL(u).hostname; } catch { return ''; } };
@@ -150,6 +150,37 @@ const retain = (user, t) => { device = t || ''; lastUser = user || ''; if (!last
 let resuming = null; const resume = () => resuming ||= (async () => { if (!device) return null; const r = await call('POST', '/api/resume', { device }); if (r.token) { token = r.token; await arrive(r.me).catch(e => console.error('sign-ins', e.message)); return r.me; } if (r.status == 401 || r.status == 404) retain(lastUser, ''); return null; })().finally(() => { resuming = null; });
 
 /* ---- what the screen may ask for ---- */
+/* ---- updates: from GitHub releases of Bill Desk. A download is installed only when GitHub's signed record says
+   Bill Desk's own release workflow built it from main (server/verify.js checks that offline). Admins only. ---- */
+const VDIR = fs.existsSync(path.join(__dirname, 'server', 'verify.js')) ? path.join(__dirname, 'server') : path.join(__dirname, '..', 'server');
+const { verify, newer, RELEASE } = require(path.join(VDIR, 'verify.js'));
+const GH = new Set(['api.github.com', 'github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com']); let upd = { at: 0 }, upBusy = false;
+const gh = async (url, json) => { if (new URL(url).protocol != 'https:' || !GH.has(new URL(url).hostname)) throw new Error('Unexpected address');
+  const r = await net.fetch(url, { headers: { accept: json ? 'application/vnd.github+json' : 'application/octet-stream', 'user-agent': 'Bill-Desk/' + app.getVersion(), 'x-github-api-version': '2022-11-28' }, redirect: 'follow', signal: AbortSignal.timeout(180000) });
+  if (!r.ok) throw new Error(r.status == 403 || r.status == 429 ? 'GitHub is limiting requests. Try again in an hour.' : `GitHub answered ${r.status}`); if (!GH.has(new URL(r.url).hostname)) throw new Error('Unexpected download address');
+  const b = Buffer.from(await r.arrayBuffer()); if (b.length > 400 * 1024 * 1024) throw new Error('The download is too big'); return json ? JSON.parse(b) : b; };
+async function latest(force) { if (!force && Date.now() - upd.at < 6 * 36e5 && !upd.error) return upd;
+  try { const r = await gh(`https://api.github.com/repos/${RELEASE.repo}/releases/latest`, true), v = re => (r.assets || []).find(a => re.test(a.name));
+    const ex = v(/^Bill-Desk-Setup-\d+\.\d+\.\d+\.exe$/), tz = v(/^Bill-Desk-Server-\d+\.\d+\.\d+\.tar\.gz$/), ver = a => a?.name.match(/(\d+\.\d+\.\d+)/)[1] || '';
+    upd = { at: Date.now(), app: app.getVersion(), latestApp: ver(ex), latestServer: ver(tz), tag: String(r.tag_name || '').slice(0, 30), url: /^https:\/\/github\.com\//.test(r.html_url) ? r.html_url : '', exe: ex && { url: ex.browser_download_url, digest: ex.digest || '' } };
+  } catch (e) { upd = { at: Date.now(), app: app.getVersion(), error: 'Couldn’t check for updates: ' + String(e.message || e).slice(0, 160) }; }
+  return upd; }
+const pubUpd = u => ({ at: u.at, app: u.app, latestApp: u.latestApp, latestServer: u.latestServer, tag: u.tag, url: u.url, error: u.error, busy: upBusy || undefined });
+async function selfUpdate() {
+  if (me?.r != 'Admin') return { error: 'Only an Admin can update Bill Desk' };
+  if (process.platform != 'win32' || DEV) return { error: 'Updates install on the Windows app only' };
+  if (upBusy) return { error: 'An update is already running' }; upBusy = true;
+  try { const u = await latest(true); if (u.error) return { error: u.error }; if (!newer(u.latestApp, app.getVersion())) return { current: 1 };
+    const exe = await gh(u.exe.url), d = crypto.createHash('sha256').update(exe).digest('hex');
+    if (u.exe.digest && u.exe.digest != 'sha256:' + d) return { error: 'The download doesn’t match what GitHub listed, so nothing was installed.' };
+    const att = await gh(`https://api.github.com/repos/${RELEASE.repo}/attestations/sha256:${d}`, true); let why = 'No signature was found for it';
+    if (!(att.attestations || []).some(a => { try { verify(a.bundle, d); return true; } catch (e) { why = e.message; return false; } })) return { error: `The download didn’t pass the signature check, so nothing was installed. ${why}.` };
+    const dir = path.join(app.getPath('userData'), 'updates'); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+    const f = path.join(dir, `Bill-Desk-Setup-${u.latestApp}.exe`); fs.writeFileSync(f, exe);
+    if (crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex') != d) return { error: 'The download changed on disk, so nothing was installed.' };
+    spawn(f, ['/S'], { detached: true, stdio: 'ignore', windowsHide: true }).unref(); // waits for Bill Desk to close, installs, then opens it again
+    setTimeout(() => app.quit(), 400); return { ok: 1, version: u.latestApp };
+  } catch (e) { return { error: 'The update didn’t download: ' + String(e.message || e).slice(0, 200) }; } finally { upBusy = false; } }
 const handlers = { ...Object.fromEntries(Object.entries(V).map(([k, f]) => [k, a => payer() && prefs ? f(a) : { off: 1 }])),
   boot: async () => { try { const c = JSON.parse(fs.readFileSync(confFile(), 'utf8')); server = c.local ? { local: 1, host: 'This PC' } : parseCode(c.code); } catch { /* first run */ } if (!server) return { need: 'code' }; if (server.local) { const r = await startLocal(); if (r.error) return { need: 'retry', error: r.error, local: 1 }; } const h = await call('GET', '/api/hello'); return h.error ? { need: 'retry', error: h.error } : h.setup ? { need: 'setup', at: server.host } : (recall(), { need: 'login', at: server.host, me: await resume(), user: lastUser }); },
   standalone: async () => { stopLocal(); server = { local: 1, host: 'This PC' }; const r = await startLocal(); if (r.error) { server = null; return r; } const h = await call('GET', '/api/hello'); if (h.error) { server = null; stopLocal(); return h; } token = ''; fs.mkdirSync(path.dirname(confFile()), { recursive: true }); fs.writeFileSync(confFile(), JSON.stringify({ local: 1 }), { mode: 0o600 }); return { need: h.setup ? 'setup' : 'login', at: 'This PC', local: 1 }; },
@@ -165,6 +196,7 @@ const handlers = { ...Object.fromEntries(Object.entries(V).map(([k, f]) => [k, a
   forget: async url => { const k = siteKey(cleanUrl(url) || ''); if (!k) return {}; await stop(k); await fs.promises.rm(dataDir(k), { recursive: true, force: true, maxRetries: 12, retryDelay: 250 }).catch(() => {}); return { gone: !fs.existsSync(dataDir(k)) }; },
   browse: u => { const x = cleanUrl(u); if (!x || !/(^|\.)plaid\.com$/.test(hostOf(x))) return { error: 'That page can’t be opened' }; if (DEV && process.env.FAKE_EDGE) { fs.appendFileSync(process.env.FAKE_LOG, 'browser ' + x + '\n'); return {}; } shell.openExternal(x); },
   copy: t => { clipboard.writeText(String(t).slice(0, 200000)); },
+  updates: async force => pubUpd(await latest(force === true)), appupdate: () => selfUpdate(),
   pdf: async ({ html, name }) => { const r = await dialog.showSaveDialog(win, { defaultPath: String(name).replace(/[^\w .-]/g, ''), filters: [{ name: 'PDF', extensions: ['pdf'] }] }); if (r.canceled) return {}; const w = new BrowserWindow({ show: false, webPreferences: { session: session.fromPartition('print', { cache: false }), javascript: false, sandbox: true } }); try { await w.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(String(html).slice(0, 1.5e6))); fs.writeFileSync(r.filePath, await w.webContents.printToPDF({ pageSize: 'Letter', printBackground: true, margins: { top: .6, bottom: .6, left: .6, right: .6 } })); return { saved: 1 }; } catch { return { error: 'The PDF could not be saved. Is the old one open?' }; } finally { w.destroy(); } },
   importFile: async replace => { const r = await dialog.showOpenDialog(win, { properties: ['openFile'], filters: [{ name: 'Bill Desk data', extensions: ['json'] }] }); if (r.canceled) return {}; let d; try { if (fs.statSync(r.filePaths[0]).size > 7e6) throw 0; d = JSON.parse(fs.readFileSync(r.filePaths[0], 'utf8')); } catch { return { error: 'That file can’t be read' }; } if (!d.billdesk) return { error: 'That isn’t a Bill Desk data file' }; const x = await call('POST', '/api/import', { data: d.data, replace: replace === true }); return x.error ? { error: x.error } : { ok: 1 }; },
   exportFile: async () => { const r = await dialog.showSaveDialog(win, { defaultPath: 'Bill-Desk-data.json', filters: [{ name: 'Bill Desk data', extensions: ['json'] }] }); if (r.canceled) return {}; const x = await call('GET', '/api/export'); if (x.error) return { error: x.error }; fs.writeFileSync(r.filePath, JSON.stringify({ billdesk: 1, data: x.data }, null, 1), { mode: 0o600 }); return { ok: 1 }; }

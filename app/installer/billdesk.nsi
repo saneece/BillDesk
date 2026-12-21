@@ -28,7 +28,19 @@ VIAddVersionKey "LegalCopyright" "Household"
 !insertmacro MUI_LANGUAGE "English"
 
 Function .onInit
-  ; Bill Desk has to be closed so its files can be replaced
+  ; Bill Desk has to be closed so its files can be replaced. An update from inside the app runs this silently
+  ; while Bill Desk closes itself, so wait for it (up to 30 seconds) instead of asking.
+  IfSilent 0 check
+  StrCpy $1 0
+  wait:
+  FindWindow $0 "" "Bill Desk"
+  StrCmp $0 0 done
+  IntOp $1 $1 + 1
+  IntCmp $1 60 giveup 0 giveup
+  Sleep 500
+  Goto wait
+  giveup:
+  Abort
   check:
   FindWindow $0 "" "Bill Desk"
   StrCmp $0 0 done
@@ -54,6 +66,9 @@ Section "Bill Desk"
   WriteRegStr HKCU "${UNINST}" "UninstallString" '"$INSTDIR\Uninstall Bill Desk.exe"'
   WriteRegDWORD HKCU "${UNINST}" "NoModify" 1
   WriteRegDWORD HKCU "${UNINST}" "NoRepair" 1
+  ; after an update from inside the app, open Bill Desk again
+  IfSilent 0 +2
+  Exec '"$INSTDIR\Bill Desk.exe"'
 SectionEnd
 
 Section "Uninstall"

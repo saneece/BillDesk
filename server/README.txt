@@ -21,7 +21,15 @@ disk, backup or data file. It does not protect against someone who has root on t
 EVERYDAY
   sudo systemctl status billdesk          is it running?
   sudo journalctl -u billdesk -n 30       what went wrong?
-  Update: unpack the new version and run sudo ./install.sh again. Your data is kept.
+  Update: in the app, Admin, Server and data, choose Update. Or unpack the new version and run
+  sudo ./install.sh again. Either way your data is kept.
+
+UPDATES FROM THE APP
+  The server only installs a release that GitHub signed as built by Bill Desk's own release workflow
+  from its main branch, and only one newer than what's installed. Nothing to set up, no key to keep.
+  billdesk-fetch    downloads and checks it, as its own account that can't read your data or install anything
+  billdesk-install  checks it again with no network access, then runs its install.sh as root
+  sudo journalctl -u billdesk-fetch -u billdesk-install -n 40     what happened during the last update
   If the VM's address changes: sudo ./install.sh NEW-ADDRESS, then use the new connection code on each PC.
 
 RESTORE A BACKUP

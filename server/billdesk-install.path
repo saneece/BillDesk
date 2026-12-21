@@ -1,0 +1,9 @@
+[Unit]
+Description=Install a Bill Desk server update once its download has passed the signature check
+
+[Path]
+PathChanged=/var/lib/billdesk-update/ready
+Unit=billdesk-install.service
+
+[Install]
+WantedBy=paths.target

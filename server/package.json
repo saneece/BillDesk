@@ -1,1 +1,1 @@
-{ "name": "billdesk-server", "version": "1.7.1", "private": true, "main": "server.js" }
+{ "name": "billdesk-server", "version": "1.8.0", "private": true, "main": "server.js" }

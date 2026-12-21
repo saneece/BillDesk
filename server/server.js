@@ -15,6 +15,7 @@ const scrypt = (p, salt) => new Promise((ok, no) => crypto.scrypt(p.normalize('N
 const hash = async p => { const s = crypto.randomBytes(16); return s.toString('hex') + ':' + (await scrypt(p, s)).toString('hex'); };
 const same = (a, b) => crypto.timingSafeEqual(crypto.createHash('sha256').update(String(a)).digest(), crypto.createHash('sha256').update(String(b)).digest());
 const check = async (p, h) => { const [s, k] = (h || '00:00').split(':'); const got = await scrypt(p, Buffer.from(s, 'hex')); return !!h && same(got.toString('hex'), k); };
+const readJson = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
 const err = (status, m) => { const e = new Error(m); e.status = status; return e; };
 const text = (v, n, what) => { v = typeof v == 'string' ? v.trim() : ''; if (!v || v.length > n) throw err(400, `Enter ${what}`); return v; };
 const pass = v => { if (typeof v != 'string' || v.length < 12 || v.length > 200) throw err(400, 'Use a password of at least 12 characters'); return v; };
@@ -66,6 +67,9 @@ const R = {
   'POST /api/plaid/sort': async ({ body, me }) => { const P = bankOn(), L = Array.isArray(body.list) ? body.list : [body]; if (!may(me, 'sort')) throw err(403, 'Your role can’t sort bank activity'); if (!L.length || L.length > 400) throw err(400, 'Choose what it was for');
     const get = o => { const t = P.bank.find(t => t.id == o?.id); if (!t) throw err(404, 'That transaction is gone'); if (typeof o.as != 'string' || !/^[bkcixmrdn]:/.test(o.as) || o.as.length > 70) throw err(400, 'Choose what it was for'); return t; }; L.forEach(get);
     return one(() => { let n = 0; for (const o of L) { const t = get(o); if (PL.choose(P, db.state, t, o.as, o.always === true, Date.now(), today(), o.any === true)) { n++; note(me.name, `Sorted ${(t.m || t.n).slice(0, 60)}`); } } commit(); if (n < L.length) throw err(400, 'That choice isn’t available any more'); return {}; }); },
+  // Updates from the app (Admin only). The server only asks: billdesk-fetch downloads and checks, billdesk-install installs.
+  'GET /api/update': ({ me }) => { if (me.role != 'Admin') throw err(403, 'Only an Admin can update Bill Desk'); return { version: VERSION, can: !LOCAL && fs.existsSync('/etc/systemd/system/billdesk-fetch.path') ? 1 : 0, fetch: readJson('/var/lib/billdesk-update/status.json'), install: readJson('/var/lib/billdesk-install/status.json'), asked: db.upAsk || 0 }; },
+  'POST /api/update': ({ me }) => { if (me.role != 'Admin') throw err(403, 'Only an Admin can update Bill Desk'); if (LOCAL || !fs.existsSync('/etc/systemd/system/billdesk-fetch.path')) throw err(409, 'This server has to be updated by hand once before it can update itself'); if (Date.now() - (db.upAsk || 0) < 60000) throw err(429, 'An update was just started. Wait a minute.'); db.upAsk = Date.now(); fs.writeFileSync(path.join(DIR, 'update.req'), String(db.upAsk), { mode: 0o600 }); note(me.name, `Asked the server to update from ${VERSION}`); commit(); return { ok: 1 }; },
   'GET /api/hello': () => ({ app: 'billdesk', version: VERSION, setup: !db.users.length, ...(LOCAL ? { local: 1 } : {}) }),
   'POST /api/setup': async ({ body, ip }) => {
     if (db.users.length) throw err(409, 'This server is already set up'); const miss = throttle(ip);

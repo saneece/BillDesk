@@ -1,0 +1,14 @@
+[Unit]
+Description=Bill Desk update install (checks the download again, offline, then installs it)
+StartLimitIntervalSec=600
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/node /opt/billdesk/update-install.js
+TimeoutStartSec=900
+StateDirectory=billdesk-install
+StateDirectoryMode=0755
+PrivateTmp=yes
+# installing never needs the network: the download was fetched and checked by billdesk-fetch
+IPAddressDeny=any

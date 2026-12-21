@@ -1,0 +1,9 @@
+[Unit]
+Description=Start a Bill Desk update check when an Admin asks for one in the app
+
+[Path]
+PathChanged=/var/lib/billdesk/update.req
+Unit=billdesk-fetch.service
+
+[Install]
+WantedBy=paths.target

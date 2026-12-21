@@ -9,7 +9,9 @@ MAKENSIS=${MAKENSIS:-makensis}
 rm -rf release app/dist && mkdir -p release/Bill-Desk-Server
 cp server/*.js server/package.json server/*.service server/install.sh server/README.txt release/Bill-Desk-Server/
 chmod 755 release/Bill-Desk-Server/install.sh
-tar --owner=0 --group=0 -czf "release/Bill-Desk-Server-$SRV.tar.gz" -C release Bill-Desk-Server
+# byte-for-byte the same wherever it is built, so a local build can be checked against the signed one
+chmod 644 release/Bill-Desk-Server/*; chmod 755 release/Bill-Desk-Server/install.sh
+tar --sort=name --mtime=2000-01-01T00:00:00Z --owner=0 --group=0 --numeric-owner --format=gnu -cf - -C release Bill-Desk-Server | gzip -n -9 > "release/Bill-Desk-Server-$SRV.tar.gz"
 rm -rf release/Bill-Desk-Server
 cd app
 [ -d node_modules ] || npm install --no-audit --no-fund
