@@ -24,14 +24,19 @@ Bank activity is checked a few times a day. **Admin › Banks › Check now** an
 
 ## Sorting activity
 
-New bank activity lands under **Accounts** and is sorted automatically when Bill Desk is sure. When it isn't sure, it's flagged under **What were these?** for you to choose:
+New bank activity lands under **Accounts** and is sorted automatically when Bill Desk is sure. When it isn't sure, it's flagged under **What were these?** for you to choose. The first list shows:
 
-- a bill or subscription
+- every category (bills and subscriptions are sub categories inside theirs)
 - a payment to a card
-- income, including part of a paycheck sent straight to another account ("direct deposit")
-- a category, for purchases and refunds
+- income: a paycheck, a direct deposit (part of a paycheck sent straight to another account), **Interest earned** or **Other income**
 - a move between your own accounts
 - **Leave it out**
+
+Choosing a category opens a second list with its sub categories. Pick one, keep it in the category with no sub category, or choose **New sub category…** to add one there and then. A new sub category can repeat on a schedule or be **As needed, no due date**.
+
+Interest paid into checking, savings or investment accounts is sorted as **Interest earned** by itself.
+
+Select any line under **Accounts** to see everything about it: what the bank sent (its description, category and transaction ID), what Bill Desk recorded, and how it was sorted. For a purchase made through a pass-through account, it shows the matching charge on the account it draws on. A bill that drafts by itself shows on its due date as **expected** until the bank's charge arrives; the details say so, and which account Bill Desk expects it on.
 
 Ticking **Remember** applies that choice to the same kind of item from then on. If you change a remembered choice later, everything it had sorted is sorted again.
 

@@ -101,3 +101,4 @@ textarea{border:1px solid var(--line);border-radius:8px;background:var(--bg);col
 .lwt tbody tr:last-child>*{border-bottom:0}
 [hidden]{display:none!important}
 .rlt input[type=checkbox]{accent-color:var(--act);width:18px;height:18px}
+[data-dx],[data-dt]{cursor:pointer}[data-dx]:hover,[data-dt]:hover{background:var(--hov,rgba(127,127,127,.06))}

@@ -17,6 +17,8 @@ server/       Bill Desk server (Node.js, no dependencies)
   plaid-relay.js  the only part that reaches the internet
   install.sh  Debian installer
 docs/         these guides
+tools/        build-release.sh, which builds a release
+.github/      the release workflow
 ```
 
 ## Requirements
@@ -25,27 +27,17 @@ docs/         these guides
 - `x86_64-w64-mingw32-g++` to build `edgeview.exe`
 - NSIS 3 (`makensis`) for the installer
 
-## Server package
+## Building a release
 
 ```sh
-mkdir -p dist/Bill-Desk-Server
-cp server/*.js server/package.json server/*.service server/install.sh server/README.txt dist/Bill-Desk-Server/
-tar -czf dist/Bill-Desk-Server-$(node -p "require('./server/package.json').version").tar.gz -C dist Bill-Desk-Server
+sh tools/build-release.sh
 ```
 
-## Windows app
+This builds the server package, `edgeview.exe`, the app and the installer, and writes them with `SHA256SUMS.txt` to `release/`. Set `MAKENSIS` if `makensis` isn't on your path.
 
-```sh
-cd app
-npm install
-sh edge/build.sh            # builds edge/build/edgeview.exe
-npm run bundle-server       # copies the server into the app for Standalone
-npx electron-builder --win  # builds dist/win-unpacked
-cd installer
-makensis -DVERSION=$(node -p "require('../package.json').version") billdesk.nsi
-```
+## How releases are published
 
-The installer is written to `app/dist/Bill-Desk-Setup-<version>.exe`.
+`.github/workflows/release.yml` runs the same script on GitHub Actions. When the app version in `app/package.json` changes on `main`, it publishes a release tagged `v<app version>` with the installer, the server package and the checksums, using `CHANGELOG.md` as the notes. `CHANGELOG.md` holds the current release's notes only; `HISTORY.md` keeps every version. Branches named `test/...` are built but not released.
 
 ## Tests
 

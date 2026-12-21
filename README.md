@@ -66,7 +66,11 @@ The installer prints three things: a connection code, a one-time setup code and 
 - [Security](docs/security.md): what is encrypted, and what Bill Desk protects against
 - [The Windows warning](docs/windows-warning.md)
 - [Building from source](docs/building.md)
-- [Changes](CHANGELOG.md)
+- [What's new](CHANGELOG.md) and the [version history](HISTORY.md)
+
+## Versions
+
+The Windows app and the server are versioned separately, as `major.minor.patch`: patch for fixes, minor for new features, major for big changes. A server setup updates the server first, then the app on each PC. **Admin** shows both versions. The [changelog](CHANGELOG.md) lists what's new in the latest release, and the [version history](HISTORY.md) every version. Each release is built from this repository by GitHub Actions, and its checksums are in `SHA256SUMS.txt`.
 
 ## License
 

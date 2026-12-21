@@ -1,0 +1,54 @@
+# Publishes a GitHub Release whenever the app version in app/package.json changes on main.
+# The installer and the server package are built here and attached to the Release; they are never stored in the repository.
+# To release: bump the app version (and the server version if the server changed), put this release's notes in
+# CHANGELOG.md, add them to HISTORY.md, and push to main.
+# Branches named test/... are built but not released; their files are kept as a workflow artifact for 14 days.
+name: Release
+on:
+  push:
+    branches: [main, 'test/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read versions
+        id: v
+        run: |
+          echo "app=$(node -p "require('./app/package.json').version")" >> "$GITHUB_OUTPUT"
+          echo "server=$(node -p "require('./server/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Stop if this version is already released
+        id: seen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_REF" = refs/heads/main ] && gh release view "v${{ steps.v.outputs.app }}" >/dev/null 2>&1; then
+            echo "v${{ steps.v.outputs.app }} is already released"; echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install build tools
+        if: steps.seen.outputs.skip != '1'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq g++-mingw-w64-x86-64-posix nsis
+      - name: Build
+        if: steps.seen.outputs.skip != '1'
+        run: sh tools/build-release.sh
+      - name: Keep the test build
+        if: steps.seen.outputs.skip != '1' && github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bill-Desk-test-${{ steps.v.outputs.app }}
+          path: release/
+          retention-days: 14
+      - name: Publish the release
+        if: steps.seen.outputs.skip != '1' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.v.outputs.app }}
+        run: |
+          gh release create "$TAG" release/* --target "$GITHUB_SHA" \
+            --title "Bill Desk $TAG (server ${{ steps.v.outputs.server }})" --notes-file CHANGELOG.md
