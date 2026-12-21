@@ -36,7 +36,7 @@ Both setups run the same Bill Desk server code and keep the same data. In Standa
 
 1. Download `Bill-Desk-Setup-<version>.exe` from [Releases](https://github.com/saneece/BillDesk/releases/latest).
 2. Run it. If Windows shows "Windows protected your PC", choose **More info**, then **Run anyway**. ([Why this appears](docs/windows-warning.md).)
-3. Open Bill Desk and choose **Use Bill Desk on this PC**.
+3. Open Bill Desk and choose **Set up on this PC only** (no server; all data stored on this PC, encrypted).
 4. Create your account. Its password protects your data.
 
 ## Quick start: Server

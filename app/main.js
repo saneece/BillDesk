@@ -17,13 +17,20 @@ const agent = s => { const a = new https.Agent({ keepAlive: true, maxSockets: 2 
 /* ---- standalone: Bill Desk on this PC only. The app runs its own copy of the server on a local pipe that only this PC can reach.
    Its data lives in this Windows user's folder, sealed with a key that Windows itself protects (DPAPI through safeStorage). ---- */
 const LDIR = () => path.join(app.getPath('userData'), 'standalone'); let local = null;
-const localKey = () => { const f = path.join(LDIR(), 'key.bin'); fs.mkdirSync(LDIR(), { recursive: true });
-  if (fs.existsSync(f)) { const b = fs.readFileSync(f); return b[0] == 0x45 ? safeStorage.decryptString(b.subarray(1)) : b.subarray(1).toString('utf8'); }
-  const k = crypto.randomBytes(32).toString('hex'), enc = safeStorage.isEncryptionAvailable(); fs.writeFileSync(f, Buffer.concat([Buffer.from(enc ? 'E' : 'P'), enc ? safeStorage.encryptString(k) : Buffer.from(k)]), { mode: 0o600 }); return k; };
-function startLocal() {
-  if (local?.ready) return local.ready; const id = crypto.randomBytes(8).toString('hex'), pipe = n => process.platform == 'win32' ? `\\\\.\\pipe\\billdesk-${n}-${id}` : path.join(os.tmpdir(), `billdesk-${n}-${id}.sock`);
+/* The key is sealed by Windows (DPAPI through safeStorage), so it only opens for this Windows user on this PC.
+   A packaged app never falls back to an unsealed key: without Windows protection it refuses to set up local data. */
+const sealOk = async () => { try { return await safeStorage.isAsyncEncryptionAvailable() && !(process.platform == 'linux' && safeStorage.getSelectedStorageBackend() == 'basic_text'); } catch { return false; } };
+const localKey = async () => { const f = path.join(LDIR(), 'key.bin'); fs.mkdirSync(LDIR(), { recursive: true }); const ok = await sealOk(),
+    seal = async k => { const b = Buffer.concat([Buffer.from('E'), await safeStorage.encryptStringAsync(k)]); fs.writeFileSync(f + '.new', b, { mode: 0o600 }); fs.renameSync(f + '.new', f); };
+  if (fs.existsSync(f)) { const b = fs.readFileSync(f);
+    if (b[0] == 0x45) { const r = await safeStorage.decryptStringAsync(b.subarray(1)); if (r.shouldReEncrypt && ok) await seal(r.result); return r.result; }
+    if (!DEV && !ok) throw new Error('unsealed'); const k = b.subarray(1).toString('utf8'); if (ok) await seal(k); return k; } // an old unsealed key is sealed now
+  if (!DEV && !ok) throw new Error('unsealed'); const k = crypto.randomBytes(32).toString('hex');
+  if (ok) await seal(k); else fs.writeFileSync(f, Buffer.concat([Buffer.from('P'), Buffer.from(k)]), { mode: 0o600 }); return k; }; // unsealed only in development
+function startLocal() { if (local?.ready) return local.ready; const ready = localKey().then(k => runLocal(k), e => ({ error: e.message == 'unsealed' ? 'Windows couldn’t protect the key for Bill Desk’s data on this PC, so nothing was set up. Your data is never stored here unencrypted.' : 'Windows couldn’t unlock this PC’s Bill Desk data. It only opens for the Windows user who set it up.' })); local = { ready, pending: 1 }; return ready.then(r => { if (r.error && local?.pending) local = null; return r; }); }
+function runLocal(key) {
+  const id = crypto.randomBytes(8).toString('hex'), pipe = n => process.platform == 'win32' ? `\\\\.\\pipe\\billdesk-${n}-${id}` : path.join(os.tmpdir(), `billdesk-${n}-${id}.sock`);
   const dir = fs.existsSync(path.join(__dirname, 'server', 'server.js')) ? path.join(__dirname, 'server') : path.join(__dirname, '..', 'server');
-  let key; try { key = localKey(); } catch { return Promise.resolve({ error: 'Windows couldn’t unlock this PC’s Bill Desk data. It only opens for the Windows user who set it up.' }); }
   const env = { ...process.env, BILLDESK_DATA: path.join(LDIR(), 'data'), BILLDESK_CONF: LDIR(), BILLDESK_KEY: 'hex:' + key, BILLDESK_SOCKET: pipe('s'), BILLDESK_PLAID_SOCKET: pipe('p') };
   const run = f => utilityProcess.fork(path.join(dir, f), [], { env, stdio: 'pipe', serviceName: 'Bill Desk data' }); // ends with the app
   const relay = run('plaid-relay.js'), proc = run('server.js'); local = { sock: env.BILLDESK_SOCKET, proc, relay, setup: '' }; let log = '';

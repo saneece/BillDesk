@@ -1,6 +1,6 @@
 # Standalone setup
 
-Standalone runs Bill Desk on one PC with nothing else to install. The app starts its own private copy of the Bill Desk server whenever it opens and stops it when it closes. That copy listens only on a local pipe inside your PC. It opens no network port, so other devices on your network can't reach it.
+Standalone runs Bill Desk on one PC with no server to install. All of your data is stored on that PC, encrypted. The app starts its own private copy of the Bill Desk server whenever it opens and stops it when it closes. That copy listens only on a local pipe inside your PC. It opens no network port, so other devices on your network can't reach it.
 
 ## Install
 
@@ -10,8 +10,8 @@ Standalone runs Bill Desk on one PC with nothing else to install. The app starts
 
 ## First run
 
-1. Open Bill Desk and choose **Use Bill Desk on this PC**.
-2. Create the first account. It's the Admin. Choose a password of 12 characters or more and keep it in your password manager. It protects your data, and it unlocks saved sign-ins and cards.
+1. Open Bill Desk. Under **On this PC only, no server**, choose **Set up on this PC only**.
+2. Create the first account. It's the Admin. Choose a password of 12 characters or more and keep it in your password manager. It's what lets you into Bill Desk, and it unlocks saved sign-ins and cards. The data itself is encrypted with a separate key that Windows protects (below).
 3. Add your bills under **Bill Pay › Add a bill**, or import a Bill Desk data file under **Admin › Data on this PC**.
 
 More than one person can use the same PC. Add them under **Admin › Users**, each with their own sign-in and [role](using.md#people-and-roles).
@@ -28,6 +28,8 @@ The key is sealed with Windows' own data protection (DPAPI). Only your Windows u
 
 - Another Windows user on the same PC gets their own separate, empty Bill Desk.
 - If you reset Windows, delete your Windows account or move to a new PC, the backups can't be opened there.
+- Bill Desk never stores this data unencrypted. If Windows can't protect the key, Bill Desk says so and doesn't set up local data.
+- Windows data protection guards against other users, not against programs running as you. Keep the PC itself secure.
 
 **So save a copy now and then:** **Admin › Data on this PC › Save a copy**. The copy is a normal file, not encrypted, so keep it somewhere safe, such as an encrypted drive or your password manager's file storage. To restore it, use **Import a file** on the same page.
 

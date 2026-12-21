@@ -6,7 +6,7 @@
 |---|---|
 | Data at rest | AES-256-GCM, in one file plus daily encrypted backups |
 | Server key | A random 256-bit key in `/etc/billdesk/key`, readable only by the service |
-| Standalone key | A random 256-bit key sealed with Windows data protection (DPAPI), so only your Windows user on that PC can open it |
+| Standalone key | A random 256-bit key sealed with Windows data protection (DPAPI), so only your Windows user on that PC can open it. Bill Desk refuses to set up local data if Windows can't protect the key |
 | App to server | TLS 1.3, pinned to the server's own certificate from the connection code. A different certificate is refused before anything is sent |
 | Standalone app to its server | A local pipe inside the PC. No network port is opened |
 | Sign-in | Passwords of 12 characters or more, stored as salted hashes. Repeated wrong attempts are slowed down |

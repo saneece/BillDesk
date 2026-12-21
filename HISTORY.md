@@ -9,6 +9,8 @@ The Windows app and the server have their own version numbers. Each release says
 - **Details for every line of activity.** Select any line under Accounts to see what the bank sent, what Bill Desk recorded and how it was sorted. Purchases made through a pass-through account show the matching charge on the account it draws on.
 - A bill that drafts by itself now says **not seen at the bank yet** when its due date has passed and no charge has arrived, instead of looking paid.
 - Bills can be paid from a pass-through account (such as PayPal), so a subscription paid through PayPal is expected there and not on checking.
+- The first-run choice says plainly what each setup means: **On this PC only, no server** keeps all data on that PC, encrypted, and opens only for your Windows user.
+- Standalone never stores data unencrypted: if Windows can't protect the key, Bill Desk says so instead of setting up. It uses Electron's newer key protection calls, ahead of the old ones being removed.
 - Releases are now built and published automatically from this repository.
 
 ## App 1.10.0, server 1.6.1
