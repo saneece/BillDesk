@@ -8,6 +8,7 @@
 - **Remove a line that didn't happen**, such as a draft Bill Desk expected that never came. Remove can be undone right after.
 - **Charges that paid for a pass-through purchase** (such as checking paying PayPal) no longer show as Leave it out. They say **Matched, not counted** and name the purchase they paid for. **Review the match** shows both sides, opens the other one, and if the match is wrong, lets you choose what the charge really was. Both are then counted on their own and aren't matched again.
 - **Pick a month or a single day** in Activity to go back and check a charge, such as everything on November 1. Choose Clear to go back to the last 120 days.
+- **Choosing a payment on a bill or card keeps the bill's view.** The payment's details are added in their own section at the bottom, with **Hide** to close them.
 - **Every other line is shaded** in Activity and What were these?, so it's easy to see where each line ends. Pointing at a line still highlights it, in a color of its own.
 - A line matched to a bank charge no longer says it isn't matched when that charge is older than what the app had loaded. The server now sends more of your bank history to the app.
 
