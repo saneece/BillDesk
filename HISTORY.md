@@ -2,6 +2,11 @@
 
 The Windows app and the server have their own version numbers. Each release says which server it needs.
 
+## App 1.13.2, server 1.9.2
+
+- **Balances are color coded under Accounts.** Cash, checking and savings are green. What's owed on credit is yellow, orange above $1,000 and red above $1,500. Change those two amounts under **Edit accounts**. An overdrawn account shows red.
+- **Filter Activity by money in or money out.** Choose **Money in**, **Money in: pay**, **Money in: interest** or **Money out**. Money in shows how much came in. It works along with the account, the month or day, and the search.
+
 ## App 1.13.1, server 1.9.1
 
 - **Part of a paycheck that goes straight to savings is now set on the paycheck.** Enter the whole take-home, then the part that goes to savings, as an amount or a percent, and which account it goes to. Bill Desk works out the dollars and shows what reaches checking. The forecast uses what reaches checking.
