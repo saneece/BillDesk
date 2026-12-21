@@ -44,6 +44,12 @@ Give a loan its balance, interest rate and the date of that balance, so payments
 
 **Paying over time** tracks a card balance you're paying down in chunks.
 
+## Forecast
+
+**Forecast** shows where checking is headed over the next 30, 60 or 90 days, from today's balance, paydays, bills, card payments and your everyday budget. **What this shows** explains it in plain words: where today's number comes from, what's counted as going out today, the low point, when it's below zero or under your cushion, and where it ends up.
+
+Anything whose date has passed with no payment recorded, such as a bill or this bill day's card payment, is counted as going out today and says so. If it's already paid, record or match the payment and the forecast goes up by that much.
+
 ## Statements
 
 **Statements** lists what you paid in a month, with each payment's date and confirmation number. Use the arrows to go back through earlier years.
