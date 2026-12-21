@@ -102,3 +102,12 @@ textarea{border:1px solid var(--line);border-radius:8px;background:var(--bg);col
 [hidden]{display:none!important}
 .rlt input[type=checkbox]{accent-color:var(--act);width:18px;height:18px}
 [data-dx],[data-dt]{cursor:pointer}[data-dx]:hover,[data-dt]:hover{background:var(--hov,rgba(127,127,127,.06))}
+/* every other line in a long list is shaded, so each line's end is easy to see; hover stays a distinct tint */
+:root{--zeb:light-dark(#f5f6f2,#262c2a);--hov:light-dark(color-mix(in srgb,var(--act) 11%,#fff),color-mix(in srgb,var(--act) 22%,#1b1f1e))}
+.zl>.li:where(:nth-child(even of .li)){background:var(--zeb)}
+.zl>.li:hover,.zl>.li:focus-visible{background:var(--hov)}
+.pill.ptm{font-size:12px;margin-top:2px}
+.li .r .pill{display:block;margin-left:auto;width:max-content}
+.aw{flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.aw select{width:160px}
+.aw input[type=date]{width:150px}

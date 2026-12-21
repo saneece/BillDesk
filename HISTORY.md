@@ -2,6 +2,15 @@
 
 The Windows app and the server have their own version numbers. Each release says which server it needs.
 
+## App 1.11.1, server 1.7.1
+
+- **Every recorded line can be edited.** Under Accounts, a line with nothing to choose now has an **Edit** button, and every line's details have **Edit** too. Change its name, category and sub category, amount, date, account or confirmation number. A line that came from your bank keeps the bank's amount, date and account; change what it was with **What it was** in its details.
+- **Remove a line that didn't happen**, such as a draft Bill Desk expected that never came. Remove can be undone right after.
+- **Charges that paid for a pass-through purchase** (such as checking paying PayPal) no longer show as Leave it out. They say **Matched, not counted** and name the purchase they paid for. **Review the match** shows both sides, opens the other one, and if the match is wrong, lets you choose what the charge really was. Both are then counted on their own and aren't matched again.
+- **Pick a month or a single day** in Activity to go back and check a charge, such as everything on November 1. Choose Clear to go back to the last 120 days.
+- **Every other line is shaded** in Activity and What were these?, so it's easy to see where each line ends. Pointing at a line still highlights it, in a color of its own.
+- A line matched to a bank charge no longer says it isn't matched when that charge is older than what the app had loaded. The server now sends more of your bank history to the app.
+
 ## App 1.11.0, server 1.7.0
 
 - **Choosing what something was is now two steps.** The first list shows every category, plus card payments, income, moves and Leave it out. Pick a category and a second list shows its sub categories, with **New sub category…** to add one on the spot. Subscriptions is an ordinary category like the rest.
