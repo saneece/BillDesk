@@ -1,6 +1,8 @@
 # Linking banks with Plaid
 
-**First time?** The [step-by-step tutorial](tutorials/plaid.md) has a picture for each screen.
+> **Archived December 22, 2026, and no longer updated.** Use the [current guide](../tutorials/plaid.md) instead.
+
+**First time?** The [step-by-step tutorial](../tutorials/plaid.md) has a picture for each screen.
 
 Linking banks is optional. Without it, you record payments and purchases yourself and enter balances under **Accounts › Update balances**. With it, Bill Desk reads balances, transactions and card due dates, and sorts activity for you.
 

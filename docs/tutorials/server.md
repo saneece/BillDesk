@@ -1,6 +1,6 @@
 # Tutorial: set up Bill Desk with a home server
 
-In a server setup, a small Linux machine in your home holds the data, and each person uses the Windows app on their own PC.
+In a server setup, a small Linux machine in your home holds the data, and each person uses the Windows app on their own PC. You run it, you own it, and nobody else ever holds your data.
 
 **You'll need**
 
@@ -11,10 +11,12 @@ In a server setup, a small Linux machine in your home holds the data, and each p
 
 **Steps:** [1. Prepare](#1-prepare-the-server) · [2. Download](#2-download-both-files) · [3. Install the server](#3-install-the-server) · [4. Connect the first PC](#4-connect-the-first-pc) · [5. Your account](#5-create-the-admin-account) · [6. Bills](#6-add-your-accounts-and-bills) · [7. Add people](#7-add-another-person) · [8. Connect their PC](#8-connect-their-pc) · [9. Keep it private](#9-keep-it-private)
 
+**After setup:** [Everyday commands](#everyday-commands) · [Updating](#updating) · [Where things are](#where-things-are) · [Restoring a backup](#restoring-a-backup) · [If the address changes](#if-the-address-changes) · [What reaches the internet](#what-reaches-the-internet)
+
 ## 1. Prepare the server
 
 1. **Install Debian.** When its installer offers software, tick **SSH server**. When it asks for a root password, leave it blank, so your own sign-in can use `sudo`.
-2. **Give it a fixed address.** In your router, reserve an address for the machine. Every PC looks for the server at that address, so it mustn't change.
+2. **Give it a fixed address.** In your router, reserve an address for the machine (often called a DHCP reservation). Every PC looks for the server at that address, so it mustn't change.
 
 This tutorial uses the address `192.168.1.50` and a sign-in called `admin`. Use your own in their place.
 
@@ -44,13 +46,20 @@ cd Bill-Desk-Server
 sudo ./install.sh 192.168.1.50
 ```
 
+The installer:
+
+- installs Node.js if it isn't there. Bill Desk needs version 18 or newer, which Debian 12 and 13 include.
+- creates separate system accounts for the server (`billdesk`), bank calls (`billdesk-plaid`) and updates (`billdesk-update`)
+- generates an encryption key and a security certificate
+- installs and starts two services, `billdesk` and `billdesk-plaid`
+
 It ends by showing three things:
 
 ![The installer's output, with a connection code, a setup code and a recovery key](images/term-install.png)
 
 | | What it's for | What to do with it |
 |---|---|---|
-| **Connection code** | Tells each PC where your server is. It isn't a password. | Copy it for step 4. |
+| **Connection code** | Tells each PC where your server is and which certificate to trust. It isn't a password. | Copy it for step 4. |
 | **Setup code** | Creates the first account. It works once. | Copy it for step 5. |
 | **Recovery key** | Opens your backups if the server is lost. | **Save it in your password manager now.** |
 
@@ -83,6 +92,8 @@ Type `exit` to leave the server.
 3. Under **With a Bill Desk server**, paste the connection code and choose **Connect**.
 
 <img src="images/choose-server.png" width="480" alt="How will you use Bill Desk? with the connection code pasted and Connect marked">
+
+The app talks only to the server whose certificate matches the code, over TLS 1.3.
 
 If it says it can't reach the server, check that the PC is on your home network and that both services say `active`.
 
@@ -145,13 +156,109 @@ They see the same bills you do, with only the buttons their role allows.
 
 ## 9. Keep it private
 
-- **Don't** forward port 8743 on your router, and don't put the server behind a public proxy or tunnel.
+- **Don't** forward port 8743 on your router, and don't put the server behind a public proxy, reverse proxy or tunnel. The server also refuses connections from addresses outside private home networks.
 - To use Bill Desk away from home, use a VPN into your home network.
-- The server makes an encrypted backup every day, but keeps it on the same machine. Copy `/var/lib/billdesk/backups/` somewhere else now and then. You'll need the recovery key to open those backups.
+- The server makes an encrypted backup every day, but keeps it on the same machine. Copy `/var/lib/billdesk/backups/` somewhere else now and then. You'll need the recovery key to open those backups. See [Restoring a backup](#restoring-a-backup).
 
 ## What next
 
 - [Link your banks with Plaid](plaid.md) so balances and activity come in by themselves. This is optional.
 - [Use Bitwarden](bitwarden.md) to fill in payee sign-ins, if you keep your passwords there.
-- [Server setup](../server.md) covers updating, backups, restoring and changing the server's address.
 - [Using Bill Desk](../using.md) covers budgets, loans, statements and more.
+
+## Everyday commands
+
+Run these on the server:
+
+```sh
+systemctl is-active billdesk billdesk-plaid      # both should say "active"
+sudo journalctl -u billdesk -n 30 --no-pager      # recent messages, if something is wrong
+```
+
+## Updating
+
+If you changed the time zone in [step 3](#3-install-the-server), set it again after either kind of update.
+
+### From the app (server 1.8.0 and later)
+
+Sign in as an Admin and open **Admin › Server and data › Updates**. Bill Desk checks GitHub for the latest release. Choose **Update**: the server updates first, then the PC you're on. Bill Desk closes and opens again by itself. On other PCs, anyone who isn't Read-only can update the app from **Update this PC** on Bill Pay. Only an Admin can update the server.
+
+There's nothing to set up and no key to keep, so a new PC or a rebuilt server needs nothing extra. Before installing anything, the server and the app each check GitHub's signed record of how the file was built. They install it only if it was built by this repository's own release workflow, from the main branch, on GitHub's own machines, recorded in Sigstore's public log, and only if it's newer than what's installed.
+
+On the server, two small services do the work:
+
+| Service | Runs as | Does |
+|---|---|---|
+| `billdesk-fetch` | its own account, `billdesk-update`, which can't read your data, key or settings | downloads the new server package from GitHub and checks its signature |
+| `billdesk-install` | root, with no network access | reads the download once, checks it again, then runs its `install.sh` |
+
+The Bill Desk service itself never downloads or installs anything: it only leaves a request for `billdesk-fetch`. To see what happened during the last update:
+
+```sh
+sudo journalctl -u billdesk-fetch -u billdesk-install -n 40 --no-pager
+```
+
+The server needs to reach GitHub on port 443 for this. If it can't, update by hand.
+
+### By hand
+
+Back up first, then run the newer installer. Your data, key and certificate are kept, so PCs don't need a new connection code.
+
+```sh
+# from your PC
+scp Bill-Desk-Server-<version>.tar.gz admin@192.168.1.50:~/
+
+# on the server
+sudo cp -a /var/lib/billdesk/billdesk.dat ~/billdesk-before-<version>.dat
+tar -xzf Bill-Desk-Server-<version>.tar.gz
+cd Bill-Desk-Server
+sudo ./install.sh 192.168.1.50
+systemctl is-active billdesk billdesk-plaid
+sudo journalctl -u billdesk -n 5 --no-pager | grep listening
+cd ~ && rm -rf Bill-Desk-Server Bill-Desk-Server-<version>.tar.gz
+```
+
+The last check should show `Bill Desk <version> is listening`. Then update the Windows app on each PC. Release notes say when a new app needs a new server, or the other way round.
+
+## Where things are
+
+| What | Where |
+|---|---|
+| Data, encrypted | `/var/lib/billdesk/billdesk.dat` |
+| Daily encrypted backups | `/var/lib/billdesk/backups/` |
+| Encryption key | `/etc/billdesk/key` |
+| Certificate | `/etc/billdesk/tls.crt` and `tls.key` |
+| Program | `/opt/billdesk/` |
+
+The key sits on the same machine so the server can start on its own. The encryption protects a copied disk, backup or data file. It doesn't protect against someone with root on the server.
+
+## Restoring a backup
+
+```sh
+sudo systemctl stop billdesk
+sudo ls /var/lib/billdesk/backups/
+sudo install -m 600 -o billdesk -g billdesk /var/lib/billdesk/backups/billdesk-<date>.dat /var/lib/billdesk/billdesk.dat
+sudo systemctl start billdesk
+```
+
+To restore onto a new machine, install the server there as usual. Then swap in your recovery key and the backup:
+
+```sh
+sudo systemctl stop billdesk
+echo '<recovery key>' | sudo install -m 640 -o root -g billdesk /dev/stdin /etc/billdesk/key
+sudo install -m 600 -o billdesk -g billdesk ~/billdesk-<date>.dat /var/lib/billdesk/billdesk.dat
+sudo systemctl start billdesk
+```
+
+The new machine has a new certificate, so paste its new connection code on each PC.
+
+## If the address changes
+
+Copy the server package to the server and unpack it again, as in [step 3](#3-install-the-server). Run `sudo ./install.sh NEW-ADDRESS` from its folder, then paste the new connection code on each PC. Your data is kept.
+
+## What reaches the internet
+
+Only two parts of the server do, and nothing can call in to either:
+
+- `billdesk-plaid` calls Plaid on port 443, if you [link banks](plaid.md). It runs under its own account and can't read your data or the key.
+- `billdesk-fetch` calls GitHub, only when an Admin chooses Update.

@@ -1,13 +1,15 @@
 # Standalone setup
 
-**First time?** The [step-by-step tutorial](tutorials/standalone.md) has a picture for each screen.
+> **Archived December 22, 2026, and no longer updated.** Use the [current guide](../tutorials/standalone.md) instead.
+
+**First time?** The [step-by-step tutorial](../tutorials/standalone.md) has a picture for each screen.
 
 Standalone runs Bill Desk on one PC with no server to install. All of your data is stored on that PC, encrypted. The app starts its own private copy of the Bill Desk server whenever it opens and stops it when it closes. That copy listens only on a local pipe inside your PC. It opens no network port, so other devices on your network can't reach it.
 
 ## Install
 
 1. Download `Bill-Desk-Setup-<version>.exe` from [Releases](https://github.com/saneece/BillDesk/releases/latest).
-2. Run it. If Windows shows "Windows protected your PC", choose **More info**, then **Run anyway**. See [The Windows warning](windows-warning.md).
+2. Run it. If Windows shows "Windows protected your PC", choose **More info**, then **Run anyway**. See [The Windows warning](../windows-warning.md).
 3. The installer puts Bill Desk in your user folder, with Start menu and desktop shortcuts. You don't need administrator rights.
 
 ## First run
@@ -16,7 +18,7 @@ Standalone runs Bill Desk on one PC with no server to install. All of your data 
 2. Create the first account. It's the Admin. Choose a password of 12 characters or more and keep it in your password manager. It's what lets you into Bill Desk, and it unlocks saved sign-ins and cards. The data itself is encrypted with a separate key that Windows protects (below).
 3. Add your bills under **Bill Pay › Add a bill**, or import a Bill Desk data file under **Admin › Server and data**.
 
-More than one person can use the same PC. Add them under **Admin › Users**, each with their own sign-in and [role](using.md#people-and-roles).
+More than one person can use the same PC. Add them under **Admin › Users**, each with their own sign-in and [role](../using.md#people-and-roles).
 
 ## Where your data lives
 

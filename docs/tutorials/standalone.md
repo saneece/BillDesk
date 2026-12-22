@@ -1,6 +1,6 @@
 # Tutorial: set up Bill Desk on one PC
 
-Standalone keeps everything on one Windows PC. There's no server to install and nothing is shared on your network.
+Standalone keeps everything on one Windows PC, encrypted. There's no server to install and nothing is shared on your network.
 
 **You'll need**
 
@@ -10,6 +10,8 @@ Standalone keeps everything on one Windows PC. There's no server to install and 
 
 **Steps:** [1. Install](#1-download-and-install) · [2. Choose Standalone](#2-choose-on-this-pc-only) · [3. Your account](#3-create-your-account) · [4. Accounts and balances](#4-add-your-accounts-and-balances) · [5. Paychecks](#5-add-your-paychecks) · [6. Bills](#6-add-your-bills) · [7. When you pay](#7-say-when-you-pay) · [8. First payment](#8-record-your-first-payment) · [9. Save a copy](#9-save-a-copy)
 
+**After setup:** [More than one person](#more-than-one-person-on-this-pc) · [Where your data lives](#where-your-data-lives) · [Updating](#updating) · [Uninstalling](#uninstalling)
+
 ## 1. Download and install
 
 1. Open the [latest release](https://github.com/saneece/BillDesk/releases/latest) and scroll down to **Assets**.
@@ -18,7 +20,7 @@ Standalone keeps everything on one Windows PC. There's no server to install and 
    ![The Assets list on the release page, with the Bill-Desk-Setup file marked](images/download-app.png)
 
 3. Open the downloaded file. If Windows shows "Windows protected your PC", choose **More info**, then **Run anyway**. Bill Desk isn't code-signed, which is why this appears. [The Windows warning](../windows-warning.md) shows how to check the file first.
-4. Choose **Install**. When it's done, leave **Open Bill Desk** ticked and choose **Finish**. You don't need administrator rights.
+4. Choose **Install**. When it's done, leave **Open Bill Desk** ticked and choose **Finish**. You don't need administrator rights: Bill Desk goes in your own user folder, with Start menu and desktop shortcuts.
 
 ## 2. Choose "On this PC only"
 
@@ -32,7 +34,7 @@ Enter your name, a user name and a password of at least 12 characters, then choo
 
 <img src="images/account-this-pc.png" width="480" alt="Create the first account, with name, user name and password filled in">
 
-> **Save the password in your password manager.** If you're the only Admin and forget it, nobody can reset it for you.
+> **Save the password in your password manager.** If you're the only Admin and forget it, nobody can reset it for you. It lets you into Bill Desk and unlocks your saved sign-ins and cards. The data itself is encrypted with a separate key that Windows protects ([more on that](#where-your-data-lives)).
 
 Bill Desk opens on **Bill Pay**, which is empty for now. Choose **Accounts** on the left.
 
@@ -76,6 +78,8 @@ Your Accounts page now shows what you have, what you owe and the next payday.
 ![Accounts, with balances and the next payday filled in](images/accounts.png)
 
 ## 6. Add your bills
+
+**Already have a Bill Desk data file?** Bring it in with **Import a file** under **Admin › Server and data** instead of typing everything again.
 
 Go to **Bill Pay** and choose **Add a bill**. Bill Desk also calls a bill a *sub category*, because each one belongs to a category such as Housing or Utilities.
 
@@ -143,3 +147,35 @@ Save a new one every month or so. To restore it on a new PC, set up Bill Desk ag
 - [Use Bitwarden](bitwarden.md) to fill in payee sign-ins, if you keep your passwords there.
 - [Using Bill Desk](../using.md) covers budgets, loans, statements and more.
 - [Move to a server](moving.md) when someone else needs Bill Desk on their own PC.
+
+## More than one person on this PC
+
+Add each person under **Admin › Users**, with their own sign-in and [role](../using.md#people-and-roles). They sign in to Bill Desk under the same Windows user as you. A different Windows user on the PC gets their own separate, empty Bill Desk.
+
+## Where your data lives
+
+| What | Where |
+|---|---|
+| Your data, encrypted | `%APPDATA%\Bill Desk\standalone\data\billdesk.dat` |
+| Daily encrypted backups | `%APPDATA%\Bill Desk\standalone\data\backups\` |
+| The key that opens them | `%APPDATA%\Bill Desk\standalone\key.bin`, protected by Windows |
+
+The app starts its own private copy of the Bill Desk server when it opens and stops it when it closes. That copy listens only on a local pipe inside your PC. It opens no network port, so other devices on your network can't reach it.
+
+The key is sealed with Windows' own data protection (DPAPI). Only your Windows user, on this PC, can open it. This means:
+
+- If you reset Windows, delete your Windows account or move to a new PC, the backups can't be opened there. That's why [step 9](#9-save-a-copy) matters.
+- Bill Desk never stores this data unencrypted. If Windows can't protect the key, Bill Desk says so and doesn't set up local data.
+- Windows data protection guards against other users, not against programs running as you. Keep the PC itself secure.
+
+## Updating
+
+**From the app:** when a new version is out, Bill Pay says **A Bill Desk update is ready**. An Admin can also go to **Admin › Server and data › Updates**. Bill Desk closes and opens again by itself. It installs a release only if GitHub's signed record shows it was built by Bill Desk's own release workflow.
+
+**By hand:** close Bill Desk, run the newer `Bill-Desk-Setup-<version>.exe`, and open Bill Desk again.
+
+Either way, your data and settings are kept.
+
+## Uninstalling
+
+Use **Windows Settings › Apps › Bill Desk › Uninstall**. Your data in `%APPDATA%\Bill Desk` is left in place on purpose. Delete that folder if you want it gone.

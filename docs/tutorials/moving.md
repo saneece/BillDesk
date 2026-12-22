@@ -18,6 +18,8 @@ Your data moves as one file: you save a copy from the old setup and import it in
 
 Your old data stays on the PC until you delete it, so you can go back if something isn't right.
 
+**Have a second PC?** You can connect that one to the server first, without adding anything, and import the copy there. Then connect the Standalone PC once you've checked everything.
+
 ### 1. Install the server
 
 Follow [steps 1 to 3 of the server tutorial](server.md#1-prepare-the-server), then come back here with the **connection code** and **setup code**. Don't connect the app yet.
@@ -74,8 +76,8 @@ Before you delete anything, compare with what you had:
 
 1. **Delete the saved copy** and empty the Recycle Bin. It isn't encrypted.
 2. [Add the other people](server.md#7-add-another-person) and [connect their PCs](server.md#8-connect-their-pc).
-3. If you'd linked banks, [link them again](../banks.md) on the server. Plaid's access belongs to the setup that linked them, and Plaid may limit how many connections you have.
-4. Add your saved payee sign-ins and cards again under **Sign-ins**, on each PC.
+3. If you'd linked banks, [link them again](plaid.md#5-connect-your-first-bank) on the server. Plaid's access belongs to the setup that linked them, and Plaid may limit how many connections you have.
+4. Add your saved payee sign-ins and cards again under **Sign-ins**, on each PC. They aren't in the copy, and each PC keeps them separately for each server.
 5. After a few weeks, when you're sure, you can delete the old data. Close Bill Desk and delete the folder `%APPDATA%\Bill Desk\standalone`. This can't be undone. Leave the rest of `%APPDATA%\Bill Desk` alone, because it holds your connection to the server.
 
 ## From a server to Standalone

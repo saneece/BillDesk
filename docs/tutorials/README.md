@@ -1,6 +1,6 @@
 # Step-by-step setup tutorials
 
-These walk through setting up Bill Desk for the first time, with a picture for each screen.
+These walk through setting up Bill Desk for the first time, with a picture for each screen. Each one ends with the details you may need later, such as updating, backups and where your data is kept.
 
 | Tutorial | Use it if | Time |
 |---|---|---|

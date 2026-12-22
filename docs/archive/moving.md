@@ -1,6 +1,8 @@
 # Moving from Standalone to a server
 
-**With pictures:** [Tutorial: move from one setup to the other](tutorials/moving.md). It also covers moving back, and doing it with only one PC.
+> **Archived December 22, 2026, and no longer updated.** Use the [current guide](../tutorials/moving.md) instead.
+
+**With pictures:** [Tutorial: move from one setup to the other](../tutorials/moving.md). It also covers moving back, and doing it with only one PC.
 
 Your data moves as one file. Nothing is lost, including payments, confirmation numbers, budgets, accounts and history.
 

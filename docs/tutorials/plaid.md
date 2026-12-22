@@ -4,6 +4,8 @@ Linking your banks is optional. With it, balances, transactions and card due dat
 
 Bill Desk can only **read** through Plaid. It can't move money.
 
+**Without it,** you record payments and purchases yourself and enter balances under **Accounts › Update balances**.
+
 **You'll need**
 
 - to be an Admin in Bill Desk, or have a role that can connect banks
@@ -11,6 +13,8 @@ Bill Desk can only **read** through Plaid. It can't move money.
 - your bank sign-ins, including the phone that gets their codes
 
 **Steps:** [1. Plaid account](#1-create-a-plaid-account) · [2. Trial plan](#2-start-the-free-trial-plan) · [3. Keys](#3-copy-your-two-keys) · [4. Bill Desk](#4-put-the-keys-in-bill-desk) · [5. Connect a bank](#5-connect-your-first-bank) · [6. Match accounts](#6-say-what-each-account-is) · [7. Sort activity](#7-sort-what-came-in)
+
+**More detail:** [How sorting works](#how-sorting-works) · [Pass-through accounts](#pass-through-accounts) · [How the connection works](#how-the-connection-works)
 
 ## 1. Create a Plaid account
 
@@ -40,7 +44,7 @@ Plaid can change its plans, so check [Plaid's own page](https://support.plaid.co
 
 ## 3. Copy your two keys
 
-Open [dashboard.plaid.com/developers/keys](https://dashboard.plaid.com/developers/keys). You need two of the values there:
+Open [dashboard.plaid.com/developers/keys](https://dashboard.plaid.com/developers/keys), or choose **Developers › Keys** in Plaid's menu. You need two of the values there:
 
 | Copy this | Not this |
 |---|---|
@@ -58,7 +62,7 @@ If the Production secret isn't there yet, your Trial plan hasn't been approved.
 
 ![Banks in Bill Desk, with the client ID and Production secret filled in and Save and check marked](images/plaid-keys.png)
 
-Bill Desk says **Plaid is ready**. The keys are stored encrypted, on your server or on this PC, and are never shown again.
+Bill Desk says **Plaid is ready**. The keys are stored encrypted, on your server or on this PC, and are never shown again or sent back to any PC.
 
 | If it says | Do this |
 |---|---|
@@ -90,7 +94,7 @@ Bill Desk lists the accounts the bank shared. For each one, choose which Bill De
 
 - Not in the list? Choose **Add an account…**.
 - Don't want it in Bill Desk? Choose **Don't use**.
-- Is it PayPal or something similar that pays from your checking? Add it as **Pass-through, like PayPal**, so a purchase isn't counted twice. See [Pass-through accounts](../banks.md#pass-through-accounts).
+- Is it PayPal or something similar that pays from your checking? Add it as **Pass-through, like PayPal**, so a purchase isn't counted twice. See [Pass-through accounts](#pass-through-accounts).
 
 **How far back** sets the first month of bank history to use. The first load can take a few minutes.
 
@@ -98,7 +102,7 @@ Do steps 5 and 6 again for each bank. Use **Connect a loan** for a mortgage or c
 
 ## 7. Sort what came in
 
-Open **Accounts**. Balances now say **From your bank**, and most activity is already sorted. Anything Bill Desk isn't sure about is under **What were these?** Choose what each one was. Leave **Remember for next time** ticked to have the same payee sorted that way from now on.
+Open **Accounts**. Balances now say **From your bank**, and most activity is already sorted. Anything Bill Desk isn't sure about is under **What were these?** Choose what each one was. Leave **Remember for next time** ticked to have the same payee sorted that way from now on. [How sorting works](#how-sorting-works) explains every choice.
 
 ![Accounts with balances from the bank, and one item under What were these?](images/plaid-accounts.png)
 
@@ -109,7 +113,34 @@ A payment you'd already recorded is matched to the bank's charge, not counted ag
 ## Later on
 
 - **A bank says "Sign in again".** Banks ask for this from time to time. Choose **Sign in again** beside it in **Admin › Banks**. It repairs the same connection, so it doesn't use another one. Don't disconnect and start over.
-- **New activity** arrives a few times a day. **Check now** asks right away.
+- **New activity** arrives a few times a day. **Admin › Banks › Check now** and **Accounts › Update balances** ask right away. Update balances asks the banks for a live balance at most once every five minutes. Plaid may charge for live balance checks on some plans.
 - **To stop,** choose **Disconnect** beside the bank. What's already recorded stays.
 
-More detail: [Linking banks](../banks.md).
+## How sorting works
+
+New bank activity lands under **Accounts** and is sorted automatically when Bill Desk is sure. When it isn't sure, it's flagged under **What were these?** for you to choose. The first list shows:
+
+- every category (bills and subscriptions are sub categories inside theirs)
+- a payment to a card
+- income: a paycheck, a direct deposit (part of a paycheck sent straight to another account), **Interest earned** or **Other income**
+- a move between your own accounts
+- **Leave it out**
+
+Choosing a category opens a second list with its sub categories. Pick one, keep it in the category with no sub category, or choose **New sub category…** to add one there and then. A new sub category can repeat on a schedule or be **As needed, no due date**.
+
+Interest paid into checking, savings or investment accounts is sorted as **Interest earned** by itself.
+
+**To see everything about a line,** select it under **Accounts**. It shows what the bank sent (its description, category and transaction ID), what Bill Desk recorded, and how it was sorted. For a purchase made through a pass-through account, it shows the matching charge on the account it draws on.
+
+**A bill that drafts by itself** shows on its due date as **expected** until the bank's charge arrives. The details say so, and which account Bill Desk expects it on.
+
+**Remember for next time** applies your choice to the same kind of item from then on. If you change a remembered choice later, everything it had sorted is sorted again.
+
+## Pass-through accounts
+
+Services like PayPal often pay for a purchase straight from your checking account. Linking both would show the purchase twice: once with PayPal's detail, once as a plain "PAYPAL" charge on checking. To prevent that, set the PayPal account's type to **Pass-through, like PayPal** in **Accounts › Edit accounts**, and choose the account it draws on. The purchase is then recorded once, with PayPal's detail, and the matching checking charge is left out.
+
+## How the connection works
+
+- **Server:** the `billdesk-plaid` service makes the calls, under its own account. It can only make the few kinds of call Bill Desk needs. Your network must let the server reach the internet on port 443.
+- **Standalone:** the app runs the same relay privately on your PC, and it ends when Bill Desk closes.

@@ -28,8 +28,7 @@ Get the latest version from **[Releases](https://github.com/saneece/BillDesk/rel
 | What you install | The Windows app | The Windows app on each PC, plus a small Linux server on your home network |
 | Where the data lives | On that PC, in your Windows account | On your server |
 | Setup time | A couple of minutes | About half an hour |
-| Step-by-step tutorial | [Set up on one PC](docs/tutorials/standalone.md) | [Set up with a server](docs/tutorials/server.md) |
-| Reference | [Standalone setup](docs/standalone.md) | [Server setup](docs/server.md) |
+| Setup guide, with pictures | [Set up on one PC](docs/tutorials/standalone.md) | [Set up with a server](docs/tutorials/server.md) |
 
 Both setups run the same Bill Desk server code and keep the same data. In Standalone, the app runs its own private copy of that server on your PC, so nothing extra needs installing. You can [move from Standalone to a server](docs/tutorials/moving.md) later without losing anything.
 
@@ -52,7 +51,7 @@ cd Bill-Desk-Server
 sudo ./install.sh 192.168.1.50   # this machine's fixed address
 ```
 
-The installer prints three things: a connection code, a one-time setup code and a recovery key. Save the recovery key in your password manager. Then install the Windows app on each PC, choose **With a Bill Desk server** and paste the connection code. The full guide is [Server setup](docs/server.md).
+The installer prints three things: a connection code, a one-time setup code and a recovery key. Save the recovery key in your password manager. Then install the Windows app on each PC, choose **With a Bill Desk server** and paste the connection code. The full guide is [Set up with a home server](docs/tutorials/server.md).
 
 ## Requirements
 
@@ -61,12 +60,13 @@ The installer prints three things: a connection code, a one-time setup code and 
 
 ## Documentation
 
-**New here?** Start with the [step-by-step setup tutorials](docs/tutorials/README.md), with pictures: [one PC](docs/tutorials/standalone.md), [home server](docs/tutorials/server.md), or [moving from one to the other](docs/tutorials/moving.md). Then, if you like, [link your banks with Plaid](docs/tutorials/plaid.md) or [use Bitwarden](docs/tutorials/bitwarden.md).
+**New here?** Start with the [step-by-step tutorials](docs/tutorials/README.md), with pictures.
 
-- [Standalone setup](docs/standalone.md)
-- [Server setup](docs/server.md): install, update, backups and restoring
-- [Moving from Standalone to a server](docs/moving.md)
-- [Linking banks with Plaid](docs/banks.md)
+- [Set up on one PC](docs/tutorials/standalone.md): install, first bills, where your data lives, updating
+- [Set up with a home server](docs/tutorials/server.md): install, update, backups and restoring
+- [Move from one to the other](docs/tutorials/moving.md)
+- [Link your banks with Plaid](docs/tutorials/plaid.md): setup, sorting activity, pass-through accounts
+- [Use Bitwarden for payee sign-ins](docs/tutorials/bitwarden.md)
 - [Using Bill Desk](docs/using.md): Bill Pay, budgets, accounts, roles
 - [Security](docs/security.md): what is encrypted, and what Bill Desk protects against
 - [The Windows warning](docs/windows-warning.md)

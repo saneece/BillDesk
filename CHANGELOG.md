@@ -16,7 +16,7 @@
 | Download | For |
 |---|---|
 | `Bill-Desk-Setup-1.13.4.exe` | Every PC, in either setup |
-| `Bill-Desk-Server-1.9.3.tar.gz` | The home server, only for the [server setup](https://github.com/saneece/BillDesk/blob/main/docs/server.md) |
+| `Bill-Desk-Server-1.9.3.tar.gz` | The home server, only for the [server setup](https://github.com/saneece/BillDesk/blob/main/docs/tutorials/server.md) |
 | `SHA256SUMS.txt` | Checking your downloads |
 
 The app is unsigned, so Windows may warn you the first time. See [the Windows warning](https://github.com/saneece/BillDesk/blob/main/docs/windows-warning.md).

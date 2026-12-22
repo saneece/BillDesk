@@ -41,7 +41,7 @@ Account types:
 | Checking, Savings | Bank accounts |
 | Credit card | Cards you pay off |
 | Investment | Shown by balance only |
-| Pass-through, like PayPal | Services that pay from another account. See [Linking banks](banks.md#pass-through-accounts). |
+| Pass-through, like PayPal | Services that pay from another account. See [Pass-through accounts](tutorials/plaid.md#pass-through-accounts). |
 
 Any account can be marked **Closed**. Its history is kept, and it's hidden everywhere else.
 
