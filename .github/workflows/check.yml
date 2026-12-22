@@ -1,0 +1,44 @@
+# Temporary, on this test branch only: real systemd, real Edge, real install.
+name: Check
+on: { push: { branches: ['test/**'] } }
+permissions: { contents: read }
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with: { persist-credentials: false }
+      - run: |
+          node -v; command -v node; sudo ln -sf "$(command -v node)" /usr/bin/node || true; /usr/bin/node -v
+          mkdir old && curl -fsSL https://github.com/saneece/BillDesk/releases/download/v1.13.3/Bill-Desk-Server-1.9.2.tar.gz | tar xz -C old
+          sudo bash old/Bill-Desk-Server/install.sh 127.0.0.1 > out.txt; code=$(grep -A1 'Setup code' out.txt | tail -1)
+          node .github/check/server.js before "$code"
+          sudo env BILLDESK_QUIET=1 bash server/install.sh
+          sleep 2; systemctl show billdesk billdesk-plaid -p Id,ActiveState,SystemCallErrorNumber,LimitCORE
+          node .github/check/server.js after
+          sleep 8; sudo cat /var/lib/billdesk-update/status.json; echo; grep -q '"current"' <(sudo cat /var/lib/billdesk-update/status.json)
+          sudo systemctl restart billdesk; sleep 2; systemctl is-active billdesk billdesk-plaid
+          systemd-analyze security billdesk --no-pager | tail -1; systemd-analyze security billdesk-plaid --no-pager | tail -1
+      - if: always()
+        run: sudo journalctl -u billdesk -u billdesk-plaid -u billdesk-fetch -u billdesk-install --no-pager | tail -40
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with: { persist-credentials: false }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq g++-mingw-w64-x86-64-posix nsis && sh tools/build-release.sh && cp -r app/edge/build release/edge && cp -r .github/check release/check
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with: { name: check-files, path: release/, retention-days: 1 }
+  windows:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with: { name: check-files, path: r }
+      - run: node r/check/edge.js r/edge/edgeview.exe
+        timeout-minutes: 4
+      - if: always()
+        shell: pwsh
+        run: |
+          $s = Get-ChildItem r/Bill-Desk-Setup-*.exe; $p = Start-Process $s.FullName '/S' -PassThru; $p.WaitForExit(120000) | Out-Null; Start-Sleep 15
+          $x = Get-Process 'Bill Desk' -ErrorAction SilentlyContinue; "running: $($x.Count) window: '$(($x | Where-Object MainWindowTitle).MainWindowTitle)'"; if (-not $x) { exit 1 }
