@@ -57,13 +57,13 @@ Give a loan its balance, interest rate and the date of that balance, so payments
 
 ## Forecast
 
-**Forecast** shows where checking is headed over the next 30, 60, 90 or 120 days, from today's balance, paydays, bills, card payments and your everyday budget. **What this shows** explains it in plain words: where today's number comes from, what's counted as going out today, the low point, when it's below zero or under your cushion, and where it ends up.
+**Forecast** shows where checking is headed over the next 30, 60, 90 or 120 days, from today's balance, paydays, bills, card payments and your everyday budget. **What this shows** sums it up: where today's number comes from, the next payday, the lowest point and where it ends up, then the dates it's below zero or under your cushion, what's counted today, the next card payments and the biggest amounts going out. Select its heading to close it to one line. Bill Desk remembers that on each PC.
 
 **To see one day,** point at the **Checking balance** chart. It shows the date, the balance at the end of that day, and what comes in or goes out. On a touch screen, tap or drag along the chart. With the keyboard, move to the chart with Tab, then use the arrow keys: Page Up and Page Down move a week, and Home and End go to the first and last day. If you've entered a purchase under **Can we afford it?**, you see the balance with and without it.
 
 The further out you look, the more it leans on averages and your budget, so treat the later months of a 90- or 120-day view as a guide.
 
-Card payments: the next one is what's owed on the card now, less anything on a payoff plan. That includes new charges on a card whose latest statement you've already paid, if you pay it on your bill day or on a day of its own. A card you pay on its due date isn't counted again until its next statement is due. The **Cards** line under **What this shows** lists each card's next payment, or why nothing is counted. Later ones are the average of the card's payments over the last 6 months, counting what's owed now as this month. Until a card has 3 months to average, later months use what's owed now, and the forecast says so.
+Card payments: the next one is what's owed on the card now, less anything on a payoff plan. That includes new charges on a card whose latest statement you've already paid, if you pay it on your bill day or on a day of its own. A card you pay on its due date isn't counted again until its next statement is due. **Next card payments** under **What this shows** lists each card's next payment, or why nothing is counted. Later ones are the average of the card's payments over the last 6 months, counting what's owed now as this month. Until a card has 3 months to average, later months use what's owed now, and the forecast says so.
 
 Anything whose date has passed with no payment recorded, such as a bill or a card payment, is counted as going out today and says so. If it's already paid, record or match the payment and the forecast goes up by that much.
 

@@ -118,3 +118,14 @@ textarea{border:1px solid var(--line);border-radius:8px;background:var(--bg);col
 /* balances by color */
 :root{--b-y:light-dark(#7a5c00,#f5d64c);--b-o:light-dark(#b04a00,#ff9d42);--b-r:light-dark(#b3201a,#ff6b66)}
 .b-g{color:var(--ok)}.b-y{color:var(--b-y)}.b-o{color:var(--b-o)}.b-r{color:var(--b-r)}
+
+/* Forecast, What this shows: figures first, then short lists; closed, one line */
+.fw h2 button:focus-visible{outline-offset:-2px}.fw h2 button{display:flex;align-items:center;gap:8px;width:100%;height:auto;min-height:52px;padding:8px 18px 8px 14px;border:0;border-radius:12px;background:none;font-weight:600;text-align:left;white-space:normal}.fw h2 button:hover{background:var(--up)}
+.fw h2 .ico{color:var(--soft);transition:transform .15s}.fw [aria-expanded=true] .ico{transform:rotate(90deg)}
+.fws{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:flex-end}.fw [aria-expanded=true] .fws .s{display:none}
+.fw .st{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.fw .st .s{display:block;margin-top:2px}
+.fwb{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:12px 18px 0}.fwb strong{font-weight:500;margin-right:4px}
+.fwg{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:18px 28px;padding:16px 18px 4px}.fwg h3{padding-bottom:6px;border-bottom:1px solid var(--line)}.fwg section>p{padding-top:8px}
+.fwr{display:flex;justify-content:space-between;gap:12px;padding:7px 0}.fwr+.fwr{border-top:1px solid var(--line)}.fwr>div>span{display:block;overflow-wrap:anywhere}.fwr b{font-weight:600;flex:none}
+.fwf{max-width:none;padding:10px 18px 16px}
+@media(max-width:600px){.fwb,.fwg,.fwf{padding-inline:14px}.fw .st>div:nth-child(2n){border-right:0}.fw .st>div:nth-child(n+3){border-top:1px solid var(--line)}}

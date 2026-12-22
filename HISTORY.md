@@ -2,6 +2,12 @@
 
 The Windows app and the server have their own version numbers. Each release says which server it needs.
 
+## App 1.13.5, server 1.9.3
+
+- **Forecast: What this shows is easier to read.** The paragraphs are now four figures (where today starts, the next payday, the lowest point and where it ends up), the dates you'd be under your cushion, and short lists of what's counted today, the next card payments and the biggest amounts going out.
+- **You can close it.** Select its heading. Closed, it's one line that still shows the lowest point and whether you'd dip under your cushion or below zero. Bill Desk remembers your choice on each PC.
+- A bill that leaves more than once, such as a mortgage, is one line with its dates.
+
 ## App 1.13.4, server 1.9.3
 
 - **A security pass over the whole app and server.** Nothing here suggests anyone's data was exposed. Your bills, payments, passwords and connection stay as they are.
