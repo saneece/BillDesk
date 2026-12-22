@@ -136,7 +136,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR, int) {
   CoInitializeEx(0, COINIT_APARTMENTTHREADED);
   if (!IsWindow(parent)) { say("error\tThe app window was not found"); return 3; }
   WNDCLASSW c = {}; c.lpfnWndProc = proc; c.hInstance = inst; c.lpszClassName = L"BillDeskEdge"; c.hbrBackground = (HBRUSH)GetStockObject(WHITE_BRUSH); c.hCursor = LoadCursorW(0, (LPCWSTR)IDC_ARROW); RegisterClassW(&c);
-  c.lpfnWndProc = popProc; c.lpszClassName = L"BillDeskPopup"; RegisterClassW(&c); c.lpszClassName = L"BillDeskEdge";
+  c.lpfnWndProc = popProc; c.hIcon = LoadIconW(inst, MAKEINTRESOURCEW(1)); c.lpszClassName = L"BillDeskPopup"; RegisterClassW(&c); c.lpszClassName = L"BillDeskEdge";
   SetWindowLongPtrW(parent, GWL_STYLE, GetWindowLongPtrW(parent, GWL_STYLE) | WS_CLIPCHILDREN);
   wnd = CreateWindowExW(0, c.lpszClassName, L"", WS_CHILD | WS_CLIPCHILDREN | WS_CLIPSIBLINGS, 0, 0, 10, 10, parent, 0, inst, 0);
   if (!wnd) { say("error\tThe page window could not be created (" + std::to_string(GetLastError()) + ")"); return 4; }

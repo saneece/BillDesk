@@ -1,7 +1,7 @@
 {
  "name": "bill-desk",
  "productName": "Bill Desk",
- "version": "1.13.2",
+ "version": "1.13.3",
  "description": "Household bills, budget and payments",
  "author": "Household",
  "private": true,
@@ -56,7 +56,8 @@
      ]
     }
    ],
-   "signAndEditExecutable": false,
+   "icon": "icon/icon.ico",
+   "signExecutable": false,
    "extraResources": [
     {
      "from": "edge/build",

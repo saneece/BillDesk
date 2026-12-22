@@ -1,3 +1,5 @@
+<img src="app/icon/logo.png" width="96" alt="Bill Desk logo: a paid bill on a desk">
+
 # Bill Desk
 
 Bill Desk is a Windows app for running a household's bills, budget and payments in one place. You pay each bill inside the app, and Bill Desk records what you paid and the confirmation number. Your data is encrypted and never leaves your PC or your own home server.

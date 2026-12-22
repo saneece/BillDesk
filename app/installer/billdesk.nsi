@@ -17,6 +17,8 @@ VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
 VIAddVersionKey "LegalCopyright" "Household"
 !define UNINST "Software\Microsoft\Windows\CurrentVersion\Uninstall\BillDesk"
+!define MUI_ICON "..\icon\icon.ico"
+!define MUI_UNICON "..\icon\icon.ico"
 !define MUI_ABORTWARNING
 !define MUI_FINISHPAGE_RUN "$INSTDIR\Bill Desk.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Open Bill Desk"
@@ -106,6 +108,8 @@ Section "Bill Desk"
   WriteRegStr HKCU "${UNINST}" "UninstallString" '"$INSTDIR\Uninstall Bill Desk.exe"'
   WriteRegDWORD HKCU "${UNINST}" "NoModify" 1
   WriteRegDWORD HKCU "${UNINST}" "NoRepair" 1
+  ; have Windows redraw the shortcuts, so an updated icon shows without signing out
+  System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
   ; after an update from inside the app, open Bill Desk again
   IfSilent 0 +2
   Exec '"$INSTDIR\Bill Desk.exe"'

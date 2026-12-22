@@ -2,6 +2,11 @@
 
 The Windows app and the server have their own version numbers. Each release says which server it needs.
 
+## App 1.13.3, server 1.9.2
+
+- **Bill Desk has its own logo:** a bill standing on a desk, ticked as paid. It replaces the Electron logo on the app, the desktop and Start menu shortcuts, the taskbar and the installer, and it's in the menu inside the app.
+- Windows' file details and Task Manager now say Bill Desk instead of Electron.
+
 ## App 1.13.2, server 1.9.2
 
 - **Balances are color coded under Accounts.** Cash, checking and savings are green. What's owed on credit is yellow, orange above $1,000 and red above $1,500. Change those two amounts under **Edit accounts**. An overdrawn account shows red.
