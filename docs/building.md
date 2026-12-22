@@ -29,6 +29,8 @@ tools/        build-release.sh, which builds a release
 - `x86_64-w64-mingw32-g++` to build `edgeview.exe`
 - NSIS 3 (`makensis`) for the installer
 
+The build tools are installed with `npm ci` from `app/package-lock.json`, which records the exact version and hash of each package. Commit that file when you change a version in `app/package.json`.
+
 ## Building a release
 
 ```sh
@@ -39,7 +41,7 @@ This builds the server package, `edgeview.exe`, the app and the installer, and w
 
 ## How releases are published
 
-`.github/workflows/release.yml` runs the same script on GitHub Actions. When the app version in `app/package.json` changes on `main`, it publishes a release tagged `v<app version>` with the installer, the server package and the checksums, using `CHANGELOG.md` as the notes. `CHANGELOG.md` holds the current release's notes only; `HISTORY.md` keeps every version. Branches named `test/...` are built but not released.
+`.github/workflows/release.yml` runs the same script on GitHub Actions. When the app version in `app/package.json` changes on `main`, it publishes a release tagged `v<app version>` with the installer, the server package and the checksums, using `CHANGELOG.md` as the notes. `CHANGELOG.md` holds the current release's notes only; `HISTORY.md` keeps every version. Branches named `test/...` are built but not signed or released. Building and publishing are separate jobs: the one that builds can only read the repository.
 
 ## Tests
 

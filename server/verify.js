@@ -120,7 +120,7 @@ function verify(bundle, digest, want = RELEASE, trust = TRUST) {
  if (!Array.isArray(st.subject) || !st.subject.some(s => s?.digest?.sha256 === digest)) no('The signature is for a different file');
  const wf = st.predicate?.buildDefinition?.externalParameters?.workflow;
  if (wf?.repository != u || wf?.path != want.workflow || wf?.ref != want.ref) no('It wasn’t built by Bill Desk’s release workflow from main');
- return { commit: st.predicate?.buildDefinition?.resolvedDependencies?.find(d => d.digest?.gitCommit)?.digest.gitCommit || '', time: when, names: st.subject.map(s => s.name) };
+ return { commit: st.predicate?.buildDefinition?.resolvedDependencies?.find(d => d.digest?.gitCommit)?.digest.gitCommit || '', time: when, names: st.subject.filter(s => s?.digest?.sha256 === digest).map(s => s.name) }; // the names this file was built under
 }
 // Versions compare by number, so 1.10 is newer than 1.9.
 const newer = (a, b) => { const p = v => String(v || '').split('.').map(n => +n || 0); const x = p(a), y = p(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) != (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };

@@ -1,20 +1,24 @@
-**Windows app 1.13.3** and **server 1.9.2**.
+**Windows app 1.13.4** and **server 1.9.3**.
 
-- **Bill Desk has its own logo:** a bill standing on a desk, ticked as paid. It replaces the Electron logo on the app, the desktop and Start menu shortcuts, the taskbar and the installer, and it's in the menu inside the app.
-- Windows' file details and Task Manager now say Bill Desk instead of Electron.
-- **See any day on the forecast chart.** Point at **Checking balance** to see the date, the balance at the end of that day, and what comes in or goes out. It also works by touch and with the arrow keys. With **Can we afford it?**, it shows the balance with and without your test purchase.
-- **Card payments no longer go missing from the forecast.** If a card's latest statement was already paid but you'd charged more since, its next payment was left out until the month after. A card you pay on your bill day, or on a day of its own, now counts what's owed now on the next one.
-- **What this shows** on Forecast has a **Cards** line: each card's next payment and date, or why nothing is counted.
-- **Forecast up to 120 days ahead,** along with 30, 60 and 90.
-- **Saved sign-ins and cards work in Standalone.** The Sign-ins page was blank there, so nothing could be saved and Bitwarden couldn't be connected. If you use Remember me in Standalone, you'll sign in once after this update.
-- **Step-by-step tutorials with pictures** for setting up on one PC, setting up a server, moving between them, linking banks with Plaid and connecting Bitwarden: [docs/tutorials](https://github.com/saneece/BillDesk/blob/main/docs/tutorials/README.md).
+- **A security pass over the whole app and server.** Nothing here suggests anyone's data was exposed. Your bills, payments, passwords and connection stay as they are.
+- **Managing users no longer means being able to become an Admin.** Someone with a custom role that can manage users and roles can only give rights they have themselves, and can't change, reset or remove an Admin.
+- **The change log shows more.** Wrong passwords at sign-in and changes to where a bill or card is paid are written down by the server, with who or where they came from.
+- **A payee site with a bad security certificate isn't opened.** Edge offers a way to continue anyway. Bill Desk doesn't, because passwords and cards are filled in there.
+- **Passwords are stored in a form that's about four times slower to guess.** Yours is updated the next time you type it to sign in.
+- **Guessing the current password** from someone's open Bill Desk is now limited, like sign-in already was.
+- **In Standalone, the part that talks to Plaid is no longer given the key to your data.** It never used it.
+- **An older version can't be passed off as a newer one** when Bill Desk updates itself.
+- **Bitwarden's app is checked before it's started,** and refused if Windows says the file was changed after it was signed.
+- Item names made by the app are checked by the server, so a tampered file can't put false buttons on a screen when it's brought in.
+- Saving a statement as a PDF never fetches anything from the internet.
+- Releases are built with exact, recorded versions of every tool, and the step that builds them can no longer sign or publish.
 
 | Download | For |
 |---|---|
-| `Bill-Desk-Setup-1.13.3.exe` | Every PC, in either setup |
-| `Bill-Desk-Server-1.9.2.tar.gz` | The home server, only for the [server setup](https://github.com/saneece/BillDesk/blob/main/docs/server.md) |
+| `Bill-Desk-Setup-1.13.4.exe` | Every PC, in either setup |
+| `Bill-Desk-Server-1.9.3.tar.gz` | The home server, only for the [server setup](https://github.com/saneece/BillDesk/blob/main/docs/server.md) |
 | `SHA256SUMS.txt` | Checking your downloads |
 
 The app is unsigned, so Windows may warn you the first time. See [the Windows warning](https://github.com/saneece/BillDesk/blob/main/docs/windows-warning.md).
 
-**Updating:** in a server setup, an Admin updates the server first, then the PC, with **Admin › Server and data › Update**. Then **Update this PC** on the others. The server hasn't changed, so if yours is already 1.9.2, only the PCs need this update. Every version is listed in the [version history](https://github.com/saneece/BillDesk/blob/main/HISTORY.md).
+**Updating:** in a server setup, an Admin updates the server first, then the PC, with **Admin › Server and data › Update**. Then **Update this PC** on the others. Both changed in this release. Once you've signed in on server 1.9.3, an older server can't check your password. To go back, restore a backup from before the update. Every version is listed in the [version history](https://github.com/saneece/BillDesk/blob/main/HISTORY.md).

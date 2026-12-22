@@ -14,7 +14,8 @@ chmod 644 release/Bill-Desk-Server/*; chmod 755 release/Bill-Desk-Server/install
 tar --sort=name --mtime=2000-01-01T00:00:00Z --owner=0 --group=0 --numeric-owner --format=gnu -cf - -C release Bill-Desk-Server | gzip -n -9 > "release/Bill-Desk-Server-$SRV.tar.gz"
 rm -rf release/Bill-Desk-Server
 cd app
-[ -d node_modules ] || npm install --no-audit --no-fund
+# exactly the packages in package-lock.json, each checked against its recorded hash, and none may run a script while installing
+[ -d node_modules ] || npm ci --ignore-scripts --no-audit --no-fund
 sh edge/build.sh
 npm run bundle-server
 npx electron-builder --win dir --x64 --publish never

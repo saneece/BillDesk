@@ -11,7 +11,8 @@ const unseal = (key, buf) => {
 class Store {
   constructor(dir, keyFile) {
     this.dir = dir; this.file = path.join(dir, 'billdesk.dat'); this.backups = path.join(dir, 'backups');
-    const k = keyFile.startsWith('hex:') ? keyFile.slice(4) : fs.readFileSync(keyFile, 'utf8').trim(); // standalone hands the key over directly; it is kept protected by Windows if (!/^[0-9a-f]{64}$/i.test(k)) throw new Error('The key file must hold 64 hexadecimal characters');
+    const k = keyFile.startsWith('hex:') ? keyFile.slice(4) : fs.readFileSync(keyFile, 'utf8').trim(); // standalone hands the key over directly; it is kept protected by Windows
+    if (!/^[0-9a-f]{64}(?![0-9a-f])/i.test(k)) throw new Error('The key file must hold 64 hexadecimal characters');
     this.key = Buffer.from(k, 'hex'); fs.mkdirSync(this.backups, { recursive: true, mode: 0o700 });
     this.data = fs.existsSync(this.file) ? unseal(this.key, fs.readFileSync(this.file)) : null;
   }

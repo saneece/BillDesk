@@ -2,38 +2,49 @@
 # The installer and the server package are built here and attached to the Release; they are never stored in the repository.
 # To release: bump the app version (and the server version if the server changed), put this release's notes in
 # CHANGELOG.md, add them to HISTORY.md, and push to main.
-# Branches named test/... are built but not released; their files are kept as a workflow artifact for 14 days.
+# Branches named test/... are built but not released or signed; their files are kept as a workflow artifact for 14 days.
+#
+# Building and publishing are separate jobs. The build runs third-party packages, so it can only read this repository.
+# Only the publish job can sign and release, it runs only on main, and it runs nothing but GitHub's own actions and tools.
+# Actions are pinned to exact commits, so a moved tag can't change what runs here.
 name: Release
 on:
   push:
     branches: [main, 'test/**']
   workflow_dispatch:
-permissions:
-  contents: write
-  # signed build provenance: lets the app and the server check that a download was built here, by this workflow, from main
-  id-token: write
-  attestations: write
-  artifact-metadata: write
+permissions: {}
+concurrency:
+  group: release-${{ github.ref }}
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      app: ${{ steps.v.outputs.app }}
+      server: ${{ steps.v.outputs.server }}
+      skip: ${{ steps.seen.outputs.skip }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
       - name: Read versions
         id: v
         run: |
-          echo "app=$(node -p "require('./app/package.json').version")" >> "$GITHUB_OUTPUT"
-          echo "server=$(node -p "require('./server/package.json').version")" >> "$GITHUB_OUTPUT"
+          app=$(node -p "require('./app/package.json').version"); server=$(node -p "require('./server/package.json').version")
+          for x in "$app" "$server"; do printf '%s' "$x" | grep -Eqx '[0-9]+\.[0-9]+\.[0-9]+' || { echo "Unexpected version: $x"; exit 1; }; done
+          echo "app=$app" >> "$GITHUB_OUTPUT"; echo "server=$server" >> "$GITHUB_OUTPUT"
       - name: Stop if this version is already released
         id: seen
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.v.outputs.app }}
         run: |
-          if [ "$GITHUB_REF" = refs/heads/main ] && gh release view "v${{ steps.v.outputs.app }}" >/dev/null 2>&1; then
-            echo "v${{ steps.v.outputs.app }} is already released"; echo "skip=1" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF" = refs/heads/main ] && gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "$TAG is already released"; echo "skip=1" >> "$GITHUB_OUTPUT"
           fi
       - name: Install build tools
         if: steps.seen.outputs.skip != '1'
@@ -41,23 +52,50 @@ jobs:
       - name: Build
         if: steps.seen.outputs.skip != '1'
         run: sh tools/build-release.sh
-      - name: Sign what was built
+      - name: Keep the build
         if: steps.seen.outputs.skip != '1'
-        uses: actions/attest@v4
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: Bill-Desk-${{ github.ref == 'refs/heads/main' && 'release' || 'test' }}-${{ steps.v.outputs.app }}
+          path: release/
+          if-no-files-found: error
+          retention-days: 14
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.skip != '1'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      # signed build provenance: lets the app and the server check that a download was built here, by this workflow, from main
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Bill-Desk-release-${{ needs.build.outputs.app }}
+          path: release
+      - name: Check that these are the expected files
+        env:
+          APP: ${{ needs.build.outputs.app }}
+          SERVER: ${{ needs.build.outputs.server }}
+        run: |
+          cd release
+          printf '%s\n' "Bill-Desk-Server-$SERVER.tar.gz" "Bill-Desk-Setup-$APP.exe" SHA256SUMS.txt | sort > ../want.txt
+          ls | sort | diff ../want.txt -
+          sha256sum --check --strict SHA256SUMS.txt
+      - name: Sign what was built
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: 'release/Bill-Desk-Setup-*.exe, release/Bill-Desk-Server-*.tar.gz'
-      - name: Keep the test build
-        if: steps.seen.outputs.skip != '1' && github.ref != 'refs/heads/main'
-        uses: actions/upload-artifact@v6
-        with:
-          name: Bill-Desk-test-${{ steps.v.outputs.app }}
-          path: release/
-          retention-days: 14
       - name: Publish the release
-        if: steps.seen.outputs.skip != '1' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: v${{ steps.v.outputs.app }}
+          APP: ${{ needs.build.outputs.app }}
+          SERVER: ${{ needs.build.outputs.server }}
         run: |
-          gh release create "$TAG" release/* --target "$GITHUB_SHA" \
-            --title "Bill Desk $TAG (server ${{ steps.v.outputs.server }})" --notes-file CHANGELOG.md
+          gh release create "v$APP" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Bill Desk v$APP (server $SERVER)" --notes-file CHANGELOG.md

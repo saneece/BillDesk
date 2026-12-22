@@ -31,7 +31,7 @@ const get = async (url, json) => {
   if (a.digest && a.digest != 'sha256:' + d) throw new Error('The download doesn’t match what GitHub listed');
   const att = await get(`${API}/attestations/sha256:${d}`, true), bundles = (att.attestations || []).map(x => x.bundle).filter(Boolean);
   let ok = null, good = null, why = 'No signature was found for it';
-  for (const b of bundles) { try { ok = verify(b, d); good = b; break; } catch (e) { why = e.message; } }
+  for (const b of bundles) { try { const v = verify(b, d); if (!v.names.includes(a.name)) throw new Error('It was built under a different name, so it may be an older version'); ok = v; good = b; break; } catch (e) { why = e.message; } }
   if (!ok) throw new Error('The download didn’t pass the signature check: ' + why);
   for (const f of ['server.tar.gz', 'bundle.json', 'ready']) fs.rmSync(path.join(OUT, f), { force: true });
   fs.writeFileSync(path.join(OUT, 'server.tar.gz'), pkg, { mode: 0o644 });
