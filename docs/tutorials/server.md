@@ -151,6 +151,7 @@ They see the same bills you do, with only the buttons their role allows.
 
 ## What next
 
-- [Link your banks](../banks.md) so balances and activity come in by themselves. This is optional.
+- [Link your banks with Plaid](plaid.md) so balances and activity come in by themselves. This is optional.
+- [Use Bitwarden](bitwarden.md) to fill in payee sign-ins, if you keep your passwords there.
 - [Server setup](../server.md) covers updating, backups, restoring and changing the server's address.
 - [Using Bill Desk](../using.md) covers budgets, loans, statements and more.

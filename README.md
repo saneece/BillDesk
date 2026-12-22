@@ -61,7 +61,7 @@ The installer prints three things: a connection code, a one-time setup code and 
 
 ## Documentation
 
-**New here?** Start with the [step-by-step setup tutorials](docs/tutorials/README.md), with pictures: [one PC](docs/tutorials/standalone.md), [home server](docs/tutorials/server.md), or [moving from one to the other](docs/tutorials/moving.md).
+**New here?** Start with the [step-by-step setup tutorials](docs/tutorials/README.md), with pictures: [one PC](docs/tutorials/standalone.md), [home server](docs/tutorials/server.md), or [moving from one to the other](docs/tutorials/moving.md). Then, if you like, [link your banks with Plaid](docs/tutorials/plaid.md) or [use Bitwarden](docs/tutorials/bitwarden.md).
 
 - [Standalone setup](docs/standalone.md)
 - [Server setup](docs/server.md): install, update, backups and restoring

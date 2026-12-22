@@ -6,6 +6,8 @@ The Windows app and the server have their own version numbers. Each release says
 
 - **Bill Desk has its own logo:** a bill standing on a desk, ticked as paid. It replaces the Electron logo on the app, the desktop and Start menu shortcuts, the taskbar and the installer, and it's in the menu inside the app.
 - Windows' file details and Task Manager now say Bill Desk instead of Electron.
+- **Saved sign-ins and cards work in Standalone.** The Sign-ins page was blank there, so nothing could be saved and Bitwarden couldn't be connected. If you use Remember me in Standalone, you'll sign in once after this update.
+- **Step-by-step tutorials with pictures** for setting up on one PC, setting up a server, moving between them, linking banks with Plaid and connecting Bitwarden: [docs/tutorials](https://github.com/saneece/BillDesk/blob/main/docs/tutorials/README.md).
 
 ## App 1.13.2, server 1.9.2
 

@@ -137,6 +137,7 @@ Save a new one every month or so. To restore it on a new PC, set up Bill Desk ag
 
 ## What next
 
-- [Link your banks](../banks.md) so balances and activity come in by themselves. This is optional.
+- [Link your banks with Plaid](plaid.md) so balances and activity come in by themselves. This is optional.
+- [Use Bitwarden](bitwarden.md) to fill in payee sign-ins, if you keep your passwords there.
 - [Using Bill Desk](../using.md) covers budgets, loans, statements and more.
 - [Move to a server](moving.md) when someone else needs Bill Desk on their own PC.

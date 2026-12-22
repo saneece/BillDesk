@@ -6,7 +6,7 @@
 
 - **Add a bill** adds something new to track.
 - Each bill can keep its payee's website. Use **Change website** on the bill.
-- **Saved sign-ins and cards** fill payee forms. They're kept by the app on each PC, locked with your Bill Desk password, or taken from Bitwarden if you use it.
+- **Saved sign-ins and cards** fill payee forms. They're kept by the app on each PC, locked with your Bill Desk password, or taken from Bitwarden if you use it ([how to set that up](tutorials/bitwarden.md)).
 - A bill marked as paid for a month stays paid for that month, whatever bank activity comes in later.
 
 ### When bills are paid
