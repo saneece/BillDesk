@@ -102,6 +102,8 @@ Open **Accounts**. Balances now say **From your bank**, and most activity is alr
 
 ![Accounts with balances from the bank, and one item under What were these?](images/plaid-accounts.png)
 
+**Forecast** now starts from your bank's balance too, so its chart shows where checking is headed from what's really there today.
+
 A payment you'd already recorded is matched to the bank's charge, not counted again. Look over the first month to be sure it all makes sense.
 
 ## Later on

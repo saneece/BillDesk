@@ -2,6 +2,8 @@
 
 - **Bill Desk has its own logo:** a bill standing on a desk, ticked as paid. It replaces the Electron logo on the app, the desktop and Start menu shortcuts, the taskbar and the installer, and it's in the menu inside the app.
 - Windows' file details and Task Manager now say Bill Desk instead of Electron.
+- **See any day on the forecast chart.** Point at **Checking balance** to see the date, the balance at the end of that day, and what comes in or goes out. It also works by touch and with the arrow keys. With **Can we afford it?**, it shows the balance with and without your test purchase.
+- **Forecast up to 120 days ahead,** along with 30, 60 and 90.
 - **Saved sign-ins and cards work in Standalone.** The Sign-ins page was blank there, so nothing could be saved and Bitwarden couldn't be connected. If you use Remember me in Standalone, you'll sign in once after this update.
 - **Step-by-step tutorials with pictures** for setting up on one PC, setting up a server, moving between them, linking banks with Plaid and connecting Bitwarden: [docs/tutorials](https://github.com/saneece/BillDesk/blob/main/docs/tutorials/README.md).
 

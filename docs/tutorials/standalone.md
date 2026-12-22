@@ -118,9 +118,11 @@ A paid bill moves to **Paid** with its date and confirmation number.
 
 ![Bill Pay with one bill paid and two to pay](images/bill-pay.png)
 
-Then open **Forecast** to see whether checking covers what's coming.
+Then open **Forecast** to see whether checking covers what's coming. Choose 30, 60, 90 or 120 days at the top right.
 
-![Forecast, showing the checking balance over the next 30 days](images/forecast.png)
+Point at the **Checking balance** chart to see any day: its date, the balance at the end of that day, and what comes in or goes out. On a touch screen, tap the chart.
+
+![Forecast at 120 days, with one day's date, balance and rent payment showing on the chart](images/forecast.png)
 
 ## 9. Save a copy
 
