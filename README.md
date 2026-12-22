@@ -10,6 +10,10 @@ Bill Desk is a Windows app for running a household's bills, budget and payments 
 - **Monthly statements.** A record of when each bill was paid and its confirmation number.
 - **People and roles.** Several people can use the same data, each with a role that decides what they can change.
 
+<img src="docs/images/preview.webp" width="100%" alt="Bill Desk shown half in light mode and half in dark mode: Bill Pay with four of eight bills paid and their confirmation numbers, above the budget and forecast, accounts, monthly statement, and people and roles screens">
+
+<sub>Real screens from the app, in light and dark mode. The people, bills and amounts are made up.</sub>
+
 ## Download
 
 Get the latest version from **[Releases](https://github.com/saneece/BillDesk/releases/latest)**.
