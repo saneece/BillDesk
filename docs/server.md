@@ -1,5 +1,7 @@
 # Server setup
 
+**First time?** The [step-by-step tutorial](tutorials/server.md) has a picture for each screen.
+
 The server holds the household's data so several PCs can share it. It's meant for your own home network. You run it, you own it, and nobody else ever holds your data.
 
 ## What you need

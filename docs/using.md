@@ -11,7 +11,7 @@
 
 ### When bills are paid
 
-Bill Desk asks this once your bills are in. Change it any time with **Change** on Bill Pay, or in **Admin › Server and data** (or **Data on this PC**).
+Bill Desk asks this once your bills are in. Change it any time with **Change** on Bill Pay, or in **Admin › Server and data**.
 
 - **Each on its due date:** Bill Pay lists what's coming up in the next two weeks.
 - **Most on one day of the month:** everything due before the next bill day is paid together.
@@ -85,7 +85,7 @@ Credit card payments can be included or left off too. Bill Pay asks you to choos
 
 ## Past payments
 
-**Admin › Data on this PC** (or **Server and data**) › **Past payments** imports a Bill Desk history file of payments from before you used Bill Desk. You see a preview, choose where each payee goes, and nothing current changes. **Remove them** takes them all back out.
+**Admin › Server and data** › **Past payments** imports a Bill Desk history file of payments from before you used Bill Desk. You see a preview, choose where each payee goes, and nothing current changes. **Remove them** takes them all back out.
 
 ## People and roles
 

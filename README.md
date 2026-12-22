@@ -26,9 +26,10 @@ Get the latest version from **[Releases](https://github.com/saneece/BillDesk/rel
 | What you install | The Windows app | The Windows app on each PC, plus a small Linux server on your home network |
 | Where the data lives | On that PC, in your Windows account | On your server |
 | Setup time | A couple of minutes | About half an hour |
-| Guide | [Standalone setup](docs/standalone.md) | [Server setup](docs/server.md) |
+| Step-by-step tutorial | [Set up on one PC](docs/tutorials/standalone.md) | [Set up with a server](docs/tutorials/server.md) |
+| Reference | [Standalone setup](docs/standalone.md) | [Server setup](docs/server.md) |
 
-Both setups run the same Bill Desk server code and keep the same data. In Standalone, the app runs its own private copy of that server on your PC, so nothing extra needs installing. You can [move from Standalone to a server](docs/moving.md) later without losing anything.
+Both setups run the same Bill Desk server code and keep the same data. In Standalone, the app runs its own private copy of that server on your PC, so nothing extra needs installing. You can [move from Standalone to a server](docs/tutorials/moving.md) later without losing anything.
 
 **There is no hosted service.** Bill Desk never sends your data anywhere it doesn't already live. The only outside connection is to Plaid, and only if you link banks yourself.
 
@@ -57,6 +58,8 @@ The installer prints three things: a connection code, a one-time setup code and 
 - **Server:** Debian 12 or 13 with Node.js 18 or newer (both Debian versions include it). One CPU, 1 GB of memory and 8 GB of disk is plenty. A small virtual machine works well.
 
 ## Documentation
+
+**New here?** Start with the [step-by-step setup tutorials](docs/tutorials/README.md), with pictures: [one PC](docs/tutorials/standalone.md), [home server](docs/tutorials/server.md), or [moving from one to the other](docs/tutorials/moving.md).
 
 - [Standalone setup](docs/standalone.md)
 - [Server setup](docs/server.md): install, update, backups and restoring
